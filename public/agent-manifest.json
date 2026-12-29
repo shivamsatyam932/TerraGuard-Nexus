@@ -12,10 +12,10 @@
         "training"
       ],
       "sample_queries": [
-        "Read the public scenario fixtures and compare two capacity allocations.",
-        "Read my current fictional incident and propose a plan for review.",
-        "Use the team planner to show whether 28 people fit into our model fleet.",
-        "Find the map handoff for the Rotterdam training exercise."
+        "Interpret my fictional citizen message and propose editable fields.",
+        "Read the submitted fictional exercise, ask the rescue and command agents to draft a plan and review it.",
+        "Compare mapped options for the Chapra exercise and explain uncertainty.",
+        "Use the resource peer to check fictional shelter capacity for Tokyo."
       ]
     }
   ],
@@ -76,7 +76,11 @@
       "read_exercise",
       "compute_allocation",
       "draft_exercise_plan",
-      "map_handoff"
+      "map_handoff",
+      "read_report_draft",
+      "propose_report_fields",
+      "propose_command_review",
+      "compare_routes"
     ]
   }
 }

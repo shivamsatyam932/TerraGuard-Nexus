@@ -1,9 +1,9 @@
 // Training-only synthetic incident planning. No real incident, people or team availability.
 export const SCENARIOS=Object.freeze({
- chapra:{label:"Chapra, India",origin:[25.7792,84.7342],destination:[25.7841,84.7540],zone:[25.782,84.742],hazard:"flood",people:12,urgency:5,message:"Twelve people are on a fictional school roof. Rising water has blocked the southern road."},
- patna:{label:"Patna, India",origin:[25.5941,85.1376],destination:[25.6145,85.1412],zone:[25.601,85.138],hazard:"road blockage",people:7,urgency:4,message:"Seven residents at a fictional community centre need transport. The usual road is blocked."},
- rotterdam:{label:"Rotterdam, Netherlands",origin:[51.9225,4.4792],destination:[51.9261,4.492],zone:[51.923,4.485],hazard:"flood",people:19,urgency:4,message:"Nineteen fictional residents need coordinated assistance near a canal-side building."},
- tokyo:{label:"Tokyo, Japan",origin:[35.6762,139.6503],destination:[35.685,139.668],zone:[35.681,139.658],hazard:"shelter shortage",people:28,urgency:3,message:"A fictional shelter is at capacity. Twenty-eight people require alternative placement."}
+ chapra:{label:"Chapra, India",origin:[25.7792,84.7342],destination:[25.7860,84.7357],zone:[25.7821,84.7342],radiusM:300,hazard:"flood",people:12,urgency:5,message:"Twelve people are on a fictional school roof. Rising water has blocked the southern road."},
+ patna:{label:"Patna, India",origin:[25.5995,85.1139],destination:[25.6082268,85.1235373],zone:[25.6034,85.1197],radiusM:250,hazard:"road blockage",people:7,urgency:4,message:"Seven residents at a fictional community centre need transport. The usual road is blocked."},
+ rotterdam:{label:"Rotterdam, Netherlands",origin:[51.9225,4.4792],destination:[51.9261,4.492],zone:[51.923,4.485],radiusM:250,hazard:"flood",people:19,urgency:4,message:"Nineteen fictional residents need coordinated assistance near a canal-side building."},
+ tokyo:{label:"Tokyo, Japan",origin:[35.6762,139.6503],destination:[35.685,139.668],zone:[35.681,139.658],radiusM:300,hazard:"shelter shortage",people:28,urgency:3,message:"A fictional shelter is at capacity. Twenty-eight people require alternative placement."}
 });
 export const TEAMS=[{id:"River-1",capacity:8,specialty:"water rescue"},{id:"Rapid-2",capacity:12,specialty:"transport"},{id:"Support-3",capacity:6,specialty:"support"}];
 export const HAZARDS=["flood","road blockage","shelter shortage","medical assistance","power outage","unknown"];
@@ -21,7 +21,7 @@ export function routeLink(a,b){
  for(const p of [a,b])if(!Array.isArray(p)||p.length!==2||!p.every(Number.isFinite)||Math.abs(p[0])>90||Math.abs(p[1])>180)throw Error("Invalid coordinates.");
  const u=new URL("https://www.google.com/maps/dir/");u.searchParams.set("api","1");u.searchParams.set("origin",a.join(","));u.searchParams.set("destination",b.join(","));u.searchParams.set("travelmode","driving");return u.href;
 }
-export function newExercise(scenarioId){return {scenarioId,status:"idle",revision:0,report:null,plan:null,events:[]}}
+export function newExercise(scenarioId){return {scenarioId,status:"idle",revision:0,report:null,plan:null,review:null,events:[]}}
 export function transition(state,action,payload={}){
  const s=clone(state),now=new Date().toISOString();
  const log=(role,text)=>s.events.push({role,text,at:now});
@@ -33,7 +33,11 @@ export function transition(state,action,payload={}){
  }else if(action==="plan"){
   if(!["reported","planned"].includes(s.status))throw Error("Report first; approved missions cannot be edited.");
   const inputs={scenarioId:s.scenarioId,people:payload.people,urgency:payload.urgency,hazard:payload.hazard};
-  s.plan=plan(inputs);s.status="planned";log("Planning tool","Drafted capacity allocation: "+s.plan.assigned.map(t=>t.id+" ("+t.plannedPeople+")").join(", ")+". Unallocated: "+s.plan.unallocatedPeople+".");
+  if(!s.report||["people","urgency","hazard"].some(k=>inputs[k]!==s.report[k]))throw Error("Draft must use the human-confirmed report fields.");
+  s.plan=plan(inputs);s.review=null;s.status="planned";log("Planning tool","Drafted capacity allocation: "+s.plan.assigned.map(t=>t.id+" ("+t.plannedPeople+")").join(", ")+". Unallocated: "+s.plan.unallocatedPeople+".");
+ }else if(action==="review"){
+  if(s.status!=="planned"||typeof payload.note!=="string"||!payload.note.trim()||payload.note.length>900)throw Error("Draft plan and a review note required.");
+  s.review={note:payload.note.trim(),source:"AI-proposed review · unverified",at:now};log("Agent proposal",s.review.note);
  }else if(action==="approve"){
   if(s.status!=="planned")throw Error("Draft a plan first.");
   s.status="approved";log("Command officer","Approved fictional exercise plan after reviewing assumptions.");
