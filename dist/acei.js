@@ -116,6 +116,8 @@
         if(method!=="acei"||waitDepth<PASSAGE_LIMIT-.035)visit(s,s.i,s.t+1,1+(method==="acei"&&waitDepth>=EXPOSURE_LEVEL?2:0),null);
       }
       for(const {e,to} of adj[s.i]){
+        // An immediate U-turn is equivalent to waiting but can double-reserve the same edge/slot.
+        if(parents[s.k]?.via?.edgeId===e.id)continue;
         const end=s.t+e.minutes;if(end>HORIZON || (p.bridgeClosed&&e.bridge))continue;
         const slot=e.id+"@"+Math.floor(s.t/STEP),used=reservations[slot]||0;
         if(used+people>e.capacity)continue;
@@ -149,7 +151,8 @@
       total+=origin.population;
       for(let left=origin.population;left>0;){
         const people=Math.min(BATCH,left);left-=people;
-        const route=method==="independent"?solvePath(net,h,p,origin.id,p.delay,people,{},Object.fromEntries(shelters.map(n=>[n.id,Infinity])),"shortest"):solvePath(net,h,p,origin.id,p.delay,people,reservations,shelterRemaining,method);
+        let route=method==="independent"?solvePath(net,h,p,origin.id,p.delay,people,{},Object.fromEntries(shelters.map(n=>[n.id,Infinity])),"shortest"):solvePath(net,h,p,origin.id,p.delay,people,reservations,shelterRemaining,method);
+        if(route&&method!=="independent"){const need={};for(const seg of route.segments)need[seg.slot]=(need[seg.slot]||0)+people;for(const [slot,count] of Object.entries(need)){const edge=net.edges.find(e=>e.id===slot.split("@")[0]);if((reservations[slot]||0)+count>edge.capacity){route=null;break}}}
         if(!route){assignments.push({origin:origin.id,shelter:null,people,start:p.delay,arrival:null,segments:[],status:"unplanned",completed:false,exposurePersonMinutes:0});continue}
         shelterRemaining[route.destination]-=people;
         for(const seg of route.segments)reservations[seg.slot]=(reservations[seg.slot]||0)+people;
