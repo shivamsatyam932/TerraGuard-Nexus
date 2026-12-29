@@ -1,0 +1,82 @@
+{
+  "brand": "TerraGuard Nexus",
+  "networks": [
+    {
+      "name": "terraguard",
+      "front_man": "coordination_agent",
+      "hocon": "./terraguard.network.json",
+      "description": "Coordinate a fictional disaster planning exercise with specialist agents and audited tools.",
+      "tags": [
+        "agentified-website",
+        "disaster-planning",
+        "training"
+      ],
+      "sample_queries": [
+        "Read the public scenario fixtures and compare two capacity allocations.",
+        "Read my current fictional incident and propose a plan for review.",
+        "Use the team planner to show whether 28 people fit into our model fleet.",
+        "Find the map handoff for the Rotterdam training exercise."
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [
+    "https://terraguard-resource-network-2027.sandyelm16384.chatgpt.site"
+  ],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": []
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "terraguard",
+    "front_man": "coordination_agent",
+    "available": false,
+    "reason": "No public MCP facade; browser runtime only."
+  },
+  "theme": {
+    "primary": "#0284C7"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "terraguard",
+        "front_man": "coordination_agent",
+        "aliases": [
+          "terraguard",
+          "disaster-planning"
+        ],
+        "url": "terraguard"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./action-bridge.html",
+    "agentTools": [
+      "read_scenarios",
+      "read_exercise",
+      "compute_allocation",
+      "draft_exercise_plan",
+      "map_handoff"
+    ]
+  }
+}
