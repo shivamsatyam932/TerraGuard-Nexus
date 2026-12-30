@@ -11,9 +11,22 @@ const reason=e=>e?.providerStatus?"HTTP "+e.providerStatus:/timeout|abort/i.test
 async function attempt(url,options={}){try{return {value:await get(url,{timeoutMs:6500,...options}),error:null}}catch(e){return {value:null,error:e}}}
 // Environmental conditions from model grids, never local sensor readings or official alerts.
 const environmentalCache=new Map();
+const providerCooldown=new Map();
+async function environmentAttempt(url,options){const host=new URL(url).hostname;if((providerCooldown.get(host)||0)>Date.now()){const e=Error("Provider rate-limit cooldown");e.providerStatus=429;return {value:null,error:e}}const result=await attempt(url,options);if(result.error?.providerStatus===429)providerCooldown.set(host,Date.now()+60000);return result;}
+
 const WX_CURRENT=['temperature_2m','apparent_temperature','relative_humidity_2m','is_day','precipitation','rain','weather_code','wind_speed_10m','wind_direction_10m','surface_pressure'];
 const WX_HOURLY=['temperature_2m','is_day','weather_code','precipitation_probability','precipitation','visibility','uv_index'];
 const WX_DAILY=['weather_code','temperature_2m_max','temperature_2m_min','precipitation_probability_max','sunrise','sunset','uv_index_max'];
+const MET_URL='https://api.met.no/weatherapi/locationforecast/2.0/compact';
+function metConditions(raw,timezone){
+ const ts=raw?.properties?.timeseries;if(!Array.isArray(ts)||!ts.length)return null;
+ const now=Date.now(),rows=ts.filter(x=>Number.isFinite(Date.parse(x.time))&&Date.parse(x.time)>=now-3600000).slice(0,24);
+ if(!rows.length)return null;
+ const asLocal=t=>{const dt=new Date(t);if(timezone!=="Asia/Kolkata")return dt.toISOString().slice(0,16);return new Date(+dt+19800000).toISOString().slice(0,16)};
+ const convert=x=>{const d=x.data?.instant?.details||{},n=x.data?.next_1_hours?.details||{};return {time:asLocal(x.time),temperature_2m:d.air_temperature??null,relative_humidity_2m:d.relative_humidity??null,wind_speed_10m:Number.isFinite(d.wind_speed)?round(d.wind_speed*3.6):null,wind_direction_10m:d.wind_from_direction??null,precipitation:n.precipitation_amount??null,precipitation_probability:n.probability_of_precipitation??null,weather_code:null,visibility:null,uv_index:null,apparent_temperature:null,is_day:null,rain:null,surface_pressure:null}};
+ const current=convert(rows[0]);if(!Number.isFinite(current.temperature_2m))return null;
+ return {...current,hourly:rows.map(convert),daily:[],forecastOnly:true};
+}
 const AQ_CURRENT=['us_aqi','pm2_5','pm10'];
 function finiteFields(obj,keys){return Object.fromEntries(keys.map(k=>[k,Number.isFinite(obj?.[k])?obj[k]:null]));}
 function validTime(v){return typeof v==='string'&&/^\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}(?::\d{2})?)?$/.test(v)?v:null;}
@@ -27,19 +40,20 @@ async function environmentData(input){
  const timezone=lat>=6&&lat<=38&&lon>=67&&lon<=98?'Asia/Kolkata':'auto';
  const common='latitude='+fix(lat)+'&longitude='+fix(lon)+'&timezone='+encodeURIComponent(timezone);
  let [w,a]=await Promise.all([
-  attempt(weatherURL+'?'+common+'&current='+WX_CURRENT.join(',')+'&hourly='+WX_HOURLY.join(',')+'&daily='+WX_DAILY.join(',')+'&forecast_days=5'),
-  attempt('https://air-quality-api.open-meteo.com/v1/air-quality?'+common+'&current='+AQ_CURRENT.join(',')+'&domains=cams_global')
+  environmentAttempt(weatherURL+'?'+common+'&current='+WX_CURRENT.join(',')+'&hourly='+WX_HOURLY.join(',')+'&daily='+WX_DAILY.join(',')+'&forecast_days=5'),
+  environmentAttempt('https://air-quality-api.open-meteo.com/v1/air-quality?'+common+'&current='+AQ_CURRENT.join(',')+'&domains=cams_global')
  ]);
  // A rejected optional forecast field must not suppress basic conditions.
- if(w.error?.providerStatus===400){w=await attempt(weatherURL+'?'+common+'&current='+WX_CURRENT.join(','))}
- if(a.error?.providerStatus===400){a=await attempt('https://air-quality-api.open-meteo.com/v1/air-quality?'+common+'&current='+AQ_CURRENT.join(','))}
+ if(w.error?.providerStatus===400){w=await environmentAttempt(weatherURL+'?'+common+'&current='+WX_CURRENT.join(','))}
+ if(a.error?.providerStatus===400){a=await environmentAttempt('https://air-quality-api.open-meteo.com/v1/air-quality?'+common+'&current='+AQ_CURRENT.join(','))}
  const current=finiteFields(w.value?.current,WX_CURRENT),air=finiteFields(a.value?.current,AQ_CURRENT);
  const time=validTime(w.value?.current?.time),airTime=validTime(a.value?.current?.time);
  const hourly=forecastRows(w.value?.hourly,WX_HOURLY,24,time?time.slice(0,13)+':00':'');
  const daily=forecastRows(w.value?.daily,WX_DAILY,5).map(row=>({...row,sunrise:validTime(w.value.daily.sunrise?.[w.value.daily.time.indexOf(row.time)]),sunset:validTime(w.value.daily.sunset?.[w.value.daily.time.indexOf(row.time)])}));
- const data={lat:fix(lat),lon:fix(lon),retrievedAt:new Date().toISOString(),timezone:w.value?.timezone||a.value?.timezone||timezone,weather:time&&Object.values(current).some(Number.isFinite)?{time,...current,hourly,daily}:null,air:airTime&&Object.values(air).some(Number.isFinite)?{time:airTime,...air}:null,source:{weather:'Open-Meteo forecast model',air:'Open-Meteo / CAMS global model · US AQI scale'},warnings:'Model estimates, not official warnings or measurements. Consult local authorities.',availability:{weather:w.error?reason(w.error):time?'model response':'missing usable model time',air:a.error?reason(a.error):airTime?'model response':'missing usable model time'}};
+ let met=null,metAttempt=null;
+ if(!time||!Object.values(current).some(Number.isFinite)){metAttempt=await environmentAttempt(MET_URL+'?lat='+fix(lat)+'&lon='+fix(lon),{headers:{'user-agent':'TerraGuardNexus/7.1 (https://terraguard-nexus-2027.sandyelm16384.chatgpt.site)'},timeoutMs:5000});met=metConditions(metAttempt.value,timezone);}
+ const data={lat:fix(lat),lon:fix(lon),retrievedAt:new Date().toISOString(),timezone:w.value?.timezone||a.value?.timezone||timezone,weather:time&&Object.values(current).some(Number.isFinite)?{time,...current,hourly,daily}:met,air:airTime&&Object.values(air).some(Number.isFinite)?{time:airTime,...air}:null,source:{weather:met?'MET Norway location forecast · model estimates':'Open-Meteo forecast model',air:'Open-Meteo / CAMS global model · US AQI scale'},warnings:'Model estimates, not official warnings or measurements. Consult local authorities.',availability:{weather:(w.error?reason(w.error):time?'model response':'missing usable model time')+(metAttempt?'; MET Norway: '+(met?'model forecast retrieved':metAttempt.error?reason(metAttempt.error):'missing usable data'):''),air:a.error?reason(a.error):airTime?'model response':'missing usable model time'}};
  environmentalCache.set(k,{at:Date.now(),data});if(environmentalCache.size>80)environmentalCache.delete(environmentalCache.keys().next().value);return data;
 }
-
 const sampleLocations={patna:[25.5941,85.1376],chapra:[25.7792,84.7342],jalalpur:[26.31,82.74],delhi:[28.6139,77.209],london:[51.5074,-0.1278],tokyo:[35.6762,139.6503]};
 async function sandboxEnvironment(req){const id=new URL(req.url).searchParams.get("city");if(!Object.hasOwn(sampleLocations,id))return json({error:"Choose a fixed public test city."},400);const [lat,lon]=sampleLocations[id];return json(await environmentData({lat,lon}));}
