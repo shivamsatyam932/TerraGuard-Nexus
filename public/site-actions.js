@@ -1,3 +1,4 @@
+import {registerWorkspaceActions} from "./workspace-actions82.js";
 import {scenario,SCENARIOS,HAZARDS} from "./mission-core.js";
 import {readExercise,readAgentExercise,act,draft,maps,readAgentForm,proposeFormFields,proposeReview} from "./mission-state.js";
 import {getRouteEvidence,routeSummary} from "./route-evidence.js";
@@ -6,6 +7,7 @@ const values={people:{type:"integer",minimum:1,maximum:500},urgency:{type:"integ
 const rev={type:"integer",minimum:0};
 const schema=(p,req=Object.keys(p))=>({type:"object",properties:p,required:req,additionalProperties:false});
 export function registerActions(actions){
+ registerWorkspaceActions(actions);
  actions.register({name:"read_scenarios",description:"Read all available fictional incident fixtures and model inputs. No actual disaster data.",effect:"read",inputSchema:schema({}),execute:()=>Object.keys(SCENARIOS).map(scenario)});
  actions.register({name:"read_report_draft",description:"With visitor's explicit consent, read the editable fictional report message and current draft version. Returns failure if consent off.",effect:"read",inputSchema:schema({}),execute:readAgentForm});
  actions.register({name:"propose_report_fields",description:"Only on explicit request. After reading the current draft, propose people count, model urgency, and hazard extracted from the fictional message, plus a short explanation of evidence or assumptions. Do not guess if uncertain. Visitor must apply; this does not submit or modify original message.",effect:"write",inputSchema:schema({...values,expectedVersion:rev,explanation:{type:"string",maxLength:400}}),execute:proposeFormFields});

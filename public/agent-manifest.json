@@ -5,7 +5,7 @@
       "name": "terraguard",
       "front_man": "coordination_agent",
       "hocon": "./terraguard.network.json",
-      "description": "Coordinate a fictional disaster planning exercise with specialist agents and audited tools.",
+      "description": "Use role-scoped website tools, compare geographic evidence and coordinate a fictional disaster response with human approval.",
       "tags": [
         "agentified-website",
         "disaster-planning",
@@ -15,7 +15,9 @@
         "Interpret my fictional citizen message and propose editable fields.",
         "Read the submitted fictional exercise, ask the rescue and command agents to draft a plan and review it.",
         "Compare mapped options for the Chapra exercise and explain uncertainty.",
-        "Use the resource peer to check fictional shelter capacity for Tokyo."
+        "Use the resource peer to check fictional shelter capacity for Tokyo.",
+        "What can you do on this website? Read the current page and role.",
+        "Read my consented local weather and AQI; explain missing information."
       ]
     }
   ],
@@ -80,7 +82,16 @@
       "read_report_draft",
       "propose_report_fields",
       "propose_command_review",
-      "compare_routes"
+      "compare_routes",
+      "read_website_context",
+      "open_website_section",
+      "read_local_environment",
+      "read_local_alerts",
+      "find_local_facilities",
+      "compare_citizen_routes",
+      "read_workspace_incidents",
+      "recommend_workspace_team",
+      "stage_workspace_review"
     ]
   }
 }

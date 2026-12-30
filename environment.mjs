@@ -61,5 +61,5 @@ async function environmentData(input){
  environmentalCache.set(k,{at:Date.now(),data});if(environmentalCache.size>80)environmentalCache.delete(environmentalCache.keys().next().value);return data;
 }
 
-const sampleLocations={patna:[25.5941,85.1376],chapra:[25.7792,84.7342],jalalpur:[26.31,82.74],delhi:[28.6139,77.209],london:[51.5074,-0.1278],tokyo:[35.6762,139.6503]};
+const sampleLocations={patna:[25.5995,85.1139],chapra:[25.7792,84.7342],jalalpur:[26.31,82.74],delhi:[28.6139,77.209],london:[51.5074,-0.1278],tokyo:[35.6762,139.6503],rotterdam:[51.9225,4.4792]};
 async function sandboxEnvironment(req){const id=new URL(req.url).searchParams.get("city");if(!Object.hasOwn(sampleLocations,id))return json({error:"Choose a fixed public test city."},400);const [lat,lon]=sampleLocations[id];return json(await environmentData({lat,lon}));}
