@@ -1,0 +1,53 @@
+/* Final: Aurora Glass surfaces, ocean breeze color, readable high-contrast controls.
+   Original artwork and animated environmental scenes stay unchanged. */
+:root{--tg92-ink:#123047;--tg92-ocean:#087eab;--tg92-lav:#e9e4ff;--tg92-peach:#fff0df;--tg92-ice:#e5f6ff;--tg92-line:#cbdfea}
+body[data-mode="home"] .nx-welcome .v5-welcome h1{font-family:Georgia,"Times New Roman",serif;font-style:italic;font-weight:600;letter-spacing:-.045em;line-height:1.04;font-size:clamp(36px,5vw,68px);text-wrap:balance}
+body[data-mode="home"] .nx-modecard{border-radius:24px;border:1px solid #cbdce7;box-shadow:0 14px 38px #173b6016;overflow:hidden;transition:transform .22s,box-shadow .22s}
+body[data-mode="home"] .nx-modecard .nx-modecopy{padding:20px 24px 24px}
+body[data-mode="home"] .nx-modecard h3{font-size:clamp(23px,2.3vw,32px);letter-spacing:-.04em}
+body[data-mode="home"] .nx-modecard p{font-size:16px;line-height:1.5}
+.tg72-shell.citizen{background:radial-gradient(ellipse at 98% 2%,#e6e4ff 0,transparent 45%),linear-gradient(145deg,#eef9ff,#f8fbfd)}
+.tg72-shell.ops{background:radial-gradient(ellipse at 99% 2%,#eee7ff 0,transparent 48%),linear-gradient(145deg,#edf6fb,#f7f7f3)}
+.tg72-shell .tg72-sidebar{background:linear-gradient(160deg,#fbfdff,#eff7fc);border-right:1px solid #cedfe9}
+.tg72-shell .tg72-brand{color:#123d62}.tg72-shell .tg72-sidebar nav button{font-size:15px;font-weight:650;min-height:43px;border-radius:11px}
+.tg72-shell .tg72-sidebar nav button.active{background:linear-gradient(130deg,#0d6d9a,#246eaa);color:white;box-shadow:0 5px 12px #13679b28}.tg72-sidebar nav button.active svg{color:inherit}
+.tg72-shell .tg72-main{min-width:0;padding-bottom:28px}
+.tg72-shell .tg72-top{padding-bottom:7px;border-bottom:1px solid #d3e4f0;margin-bottom:17px}
+.tg72-shell .tg72-top h1{font-weight:750;font-size:clamp(27px,2.5vw,39px);letter-spacing:-.045em}
+.tg72-shell .tg72-panel{border:1px solid var(--tg92-line);box-shadow:0 10px 26px #2549690d;border-radius:21px}
+.tg72-shell .tg72-panel h2{font-size:clamp(19px,1.55vw,24px);font-weight:730;letter-spacing:-.03em}
+.tg72-shell .tg72-panel p,.tg72-shell .tg72-panel label{line-height:1.55}
+.tg72-shell .tg72-panel .nx-btn{font-size:14px;min-height:42px}
+.tg72-shell .tg72-actions{margin-bottom:15px}
+.tg72-citizen-grid{align-items:start;margin-bottom:17px}
+.tg72-overview-weather{overflow:hidden}.tg72-overview-weather .tg-environment{margin:0}
+.tg71-help{background:linear-gradient(140deg,#e4f6ff 0,#eef1ff 60%,#fff1df 100%);border:1px solid #c8ddeb;border-radius:18px;padding:18px}
+.tg71-help h3{font-size:23px;letter-spacing:-.035em;margin:0 0 3px}
+.tg71-help textarea{background:#ffffffdc;border:1px solid #bfd4e6;min-height:100px}
+.tg71-help .tg71-consent,.tg91-consentline .tg82-agent-consent{display:flex!important;align-items:flex-start;gap:10px;line-height:1.45;font-size:14px!important;text-align:left}
+.tg71-help input[type="checkbox"],.tg91-consentline input[type="checkbox"]{width:18px!important;height:18px!important;min-width:18px;flex:0 0 18px;margin:2px 0 0!important;accent-color:#0b78a7}
+.tg71-help .tg71-help-actions{gap:7px}.tg71-help .tg71-help-actions button{font-size:13px!important}
+.tg72-safety-tools .tg72-shortcut{border-radius:15px}
+.tg72-safety-tools .tg72-shortcut:nth-of-type(4n+1){background:#e3efff}.tg72-safety-tools .tg72-shortcut:nth-of-type(4n+2){background:#fff0de}.tg72-safety-tools .tg72-shortcut:nth-of-type(4n+3){background:#eee9ff}.tg72-safety-tools .tg72-shortcut:nth-of-type(4n+4){background:#e5f3fb}
+.tg91-assistant{border-radius:22px;background:linear-gradient(125deg,#e0f6ff 0,#efedff 65%,#fff2e2);box-shadow:0 14px 34px #204c7416;scroll-margin-top:88px}
+.tg91-agenthead{padding:19px 18px 13px}.tg91-agenttitle h2{font-size:24px;letter-spacing:-.04em}
+.tg91-runtime .ns-inputbar{background:#eaf2fc}.tg91-runtime .ns-msg.bot{background:#f4f7fb}.tg91-runtime .ns-msg.user{background:#dceeff;color:#123047}
+.tg92-tool-results{border:1px solid #c6dcf2;border-radius:14px;padding:13px;background:#f5fbff;margin:10px 0}
+.tg92-tool-results h3{font-size:17px;margin:0 0 10px;font-weight:700}
+.tg92-route-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 12px;border-radius:9px;margin-bottom:6px;background:#e5effe;font-size:15px}
+.tg92-route-row:nth-of-type(2n){background:#f1eaff}.tg92-tool-results small{display:block;color:#42596d;line-height:1.5}
+.tg92-tool-results a{display:inline-flex;margin-top:10px;color:#07618d;font-weight:650}
+.tg72-main .tg71-alert-card,.tg72-main .tg81-team,.tg72-main .tg81-mission-column{border-radius:16px;box-shadow:0 4px 14px #2345640b}
+.tg72-main .tg71-alert-card:nth-child(4n+1){background:linear-gradient(135deg,#e0efff,#f7fbff)}
+.tg72-main .tg71-alert-card:nth-child(4n+2){background:linear-gradient(135deg,#fff0df,#fffaf4)}
+.tg72-main .tg71-alert-card:nth-child(4n+3){background:linear-gradient(135deg,#eae5ff,#faf8ff)}
+.tg72-main .tg71-alert-card:nth-child(4n+4){background:linear-gradient(135deg,#e1f4f4,#f8fcfc)}
+.tg72-main .tg71-alert-card p{font-size:14px;color:#324f64}
+.tg72-main .tg72-metric{border-radius:17px;box-shadow:0 4px 13px #22476d0e}
+.tg72-main .tg72-metric b{font-size:clamp(25px,2.4vw,36px);font-feature-settings:"tnum"}
+.tg72-main .tg82-inbox-item,.tg72-main .ops-incident{transition:border-color .18s,box-shadow .18s,transform .18s}
+.tg72-main .tg82-inbox-item:focus-visible,.tg72-main .tg92-sample:focus-visible,.tg91-assistant button:focus-visible{outline:3px solid #087eab;outline-offset:2px}
+@media(hover:hover) and (pointer:fine){body[data-mode="home"] .nx-modecard:hover{transform:translateY(-4px);box-shadow:0 17px 38px #21497224}.tg72-main .tg82-inbox-item:hover{transform:translateY(-2px);box-shadow:0 7px 17px #22476d17}}
+@media(max-width:850px){.tg72-shell .tg72-main{padding:12px}.tg72-shell .tg72-top{gap:9px;flex-wrap:wrap}.tg72-shell .tg72-panel{border-radius:16px}.tg72-citizen-grid{grid-template-columns:1fr}.tg91-assistant{scroll-margin-top:75px}.tg71-help{padding:14px}.tg72-shell .tg72-sidebar nav button{font-size:15px}}
+@media(max-width:480px){body[data-mode="home"] .nx-modecard .nx-modecopy{padding:15px}.tg91-agenttitle h2{font-size:21px}.tg92-route-row{font-size:14px}.tg72-shell .tg72-top h1{font-size:27px}}
+@media(prefers-reduced-motion:reduce){body[data-mode="home"] .nx-modecard,.tg72-main .tg82-inbox-item{transition:none!important;transform:none!important}}

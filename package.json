@@ -1,1 +1,12 @@
-{"name":"terraguard-judge-sandbox","private":true,"type":"module","scripts":{"build":"node build.mjs"}}
+{
+  "name": "terraguard-nexus",
+  "version": "9.2.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node v3/build.mjs",
+    "dev": "node v3/dev-server.mjs",
+    "test": "npm run build && node --test tests/acei.test.mjs tests/worker.test.mjs tests/voice.test.mjs tests/agent52.test.mjs tests/release52.test.mjs tests/location53.test.mjs tests/operations53.test.mjs tests/location54.test.mjs tests/location55.test.mjs tests/voice56.test.mjs tests/adaptive57.test.mjs tests/navigation58.test.mjs tests/operations59.test.mjs tests/phase60.test.mjs tests/roles60.test.mjs tests/agentic70.test.mjs tests/agentic71.test.mjs tests/agentic80.test.mjs tests/safety81.test.mjs tests/agentic82.test.mjs tests/public-ai91.test.mjs tests/final92.test.mjs",
+    "test:live-ai": "node tests/live-ai.mjs"
+  }
+}

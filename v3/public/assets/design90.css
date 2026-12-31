@@ -1,0 +1,95 @@
+/* TerraGuard 9: responsive operational hierarchy; existing maps and art preserved. */
+.tg72-shell{--tg90-ink:#142c47;--tg90-blue:#1b4b83;--tg90-cream:#fff4df;--tg90-lav:#ede9ff;font-family:Inter,"Segoe UI",system-ui,"Noto Sans Devanagari",sans-serif;}
+.tg72-shell.ops{background:linear-gradient(140deg,#edf4fa 0,#eef1fc 48%,#f8f5ef 100%)}
+.tg72-shell.ops .tg72-sidebar{background:linear-gradient(170deg,#f9fcff 0,#eaf2fc 100%);border-right:1px solid #cddbea;padding:22px 14px 12px}
+.tg72-shell.ops .tg72-brand{padding-bottom:20px;color:#183e68;font-size:16px}
+.tg72-shell.ops .tg72-sidebar nav{gap:5px}
+.tg72-shell.ops .tg72-sidebar nav button{font-size:16px;min-height:46px;padding:9px 11px;line-height:1.22;gap:11px;font-weight:600;color:#365371;white-space:normal}
+.tg72-shell.ops .tg72-sidebar nav button svg{width:21px;height:21px;stroke-width:1.9}
+.tg72-shell.ops .tg72-sidebar nav button.active{background:#1c4d80;color:#fff;box-shadow:0 5px 14px #1b4b832b}
+.tg72-shell.ops .tg72-sidebar nav button.active .tg82-count{background:#ffffff2b;color:#fff}
+.tg72-shell.ops .tg72-sidebar nav button:hover:not(.active){background:#dceafa;color:#163e6b}
+.tg72-shell.ops .tg72-sidebar nav button[data-tg72-page="missions"],.tg72-shell.ops .tg72-sidebar nav button[data-tg72-page="intelligence"],.tg72-shell.ops .tg72-sidebar nav button[data-tg72-page="settings"]{margin-top:7px}
+.tg72-shell .tg72-top h1{font-size:clamp(25px,2.4vw,38px);letter-spacing:-.035em;color:var(--tg90-ink)}
+.tg72-shell .tg72-top p:empty{display:none}
+.tg72-shell .tg72-panel h2{font-size:clamp(18px,1.4vw,23px);letter-spacing:-.025em}
+.tg72-shell .tg72-panelhead p{font-size:14px;color:#48627b;max-width:70ch}
+.tg72-shell .tg72-panel{border-color:#d6e1ed;border-radius:18px;box-shadow:0 8px 28px #223d5410}
+.tg72-shell.ops .tg72-panel{background:linear-gradient(150deg,#fff,#f6f9fe)}
+.tg72-shell.ops .tg72-main{max-width:none!important}
+.tg72-shell .tg72-shortcut b,.tg72-shell .tg72-action{font-size:15px}
+.tg72-shell .tg72-panel input,.tg72-shell .tg72-panel select,.tg72-shell .tg72-panel textarea{font-size:15px}
+.tg72-shell .tg81-empty-state{background:linear-gradient(125deg,#e5f1ff,#f2edff 60%,#fff0dc);border:0;border-radius:16px;padding:26px;min-height:112px}
+.tg72-shell .tg81-empty-state h3{font-size:20px}
+.tg72-shell .tg81-empty-state p:empty{display:none}
+.tg72-shell .tg81-bigicon{background:#ffffffb8;color:#2a5087;border-radius:16px}
+.tg72-shell .tg81-empty-state p{font-size:14px}
+.tg72-shell.ops .tg72-metric{min-height:105px!important}
+.tg72-shell.ops .tg72-table th,.tg72-shell.ops .tg72-table td{font-size:14px}
+.tg72-shell.ops .tg72-table td small{font-size:12px}
+.tg90-map-legend{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:0 0 12px}
+.tg90-map-legend span{display:flex;align-items:center;gap:6px;font-size:13px;color:#304e69;background:#edf3fc;padding:6px 10px;border-radius:20px}
+.tg90-dot{width:11px;height:11px;border-radius:50%;background:#087ea4}.tg90-dot.high{background:#b33d29}.tg90-dot.facility{background:#12805c}
+.tg81-map-room #opsMap{height:clamp(340px,52vh,640px)!important;border-radius:16px!important;min-height:340px}
+.tg81-map-room .ops-map-layout{grid-template-columns:minmax(0,2.5fr) minmax(250px,1fr)!important;gap:14px!important}
+.tg81-map-room .ops-side{max-height:clamp(340px,52vh,640px);background:#eaf0fb;border:1px solid #d5e1ee;padding:12px;border-radius:15px;}
+.tg72-main .tg90-operational-panel>.tg-ops59{border:0;background:transparent;box-shadow:none;padding:4px 0!important}
+.tg72-main .ops-body:not(:has(#opsMap)){padding:20px;border-radius:16px;background:linear-gradient(135deg,#e3effe,#f2edff,#fff2de)}
+.tg72-main .ops-body:not(:has(#opsMap))>p{margin:0 0 10px;max-width:55ch}
+.tg72-main .ops-body:not(:has(#opsMap))>label{display:grid;gap:8px;max-width:550px}
+.tg72-main .ops-body:not(:has(#opsMap)) .ops-actions{margin-top:12px}
+.tg72-main .ops-incident{padding:15px!important;border:1px solid #cddbed;background:#fff;box-shadow:0 5px 14px #16355412;border-left:4px solid #2e659f;border-radius:13px!important;font-size:14px}
+.tg72-main .ops-incident[data-severity="high"]{border-left-color:#c24136}
+.tg72-main .ops-incident-title{gap:9px;align-items:start}.tg72-main .ops-incident-title b{font-size:17px;line-height:1.3}
+.tg72-main .ops-incident>small{font-size:13px!important;color:#47637d;line-height:1.45}
+.tg90-incident-title{display:flex;align-items:center;gap:8px}.tg90-incident-title>svg{width:20px;color:#326b9c;flex:none}
+.tg90-lifecycle{display:flex;align-items:center;gap:4px;margin:10px 0;flex-wrap:wrap}
+.tg90-lifecycle span{height:6px;flex:1;min-width:10px;background:#d9e4ee;border-radius:5px}.tg90-lifecycle span.done{background:#17758b}.tg90-lifecycle span.current{background:#6458b8}
+.tg72-main .ops-thread{background:#edf4fc;padding:12px;border-radius:12px;margin-top:10px}
+.tg72-main .ops-thread summary{font-size:15px;font-weight:700;color:#21466e}
+.tg72-main .ops-thread>div{background:#fff;border-radius:10px;padding:9px;margin:7px 0}
+.tg90-facility-card{display:flex;align-items:center;gap:10px;background:#e5f4ee;border:1px solid #cadfd4;border-radius:12px;padding:12px;margin:8px 0}
+.tg90-facility-card>svg{width:25px;color:#0d7463;flex:none}.tg90-facility-card>div{flex:1}.tg90-facility-card small{display:block;color:#47645b}.tg90-facility-card a{color:#155f75;font-weight:700}
+.tg72-main .tg82-inbox-item{padding:14px;min-height:72px}.tg72-main .tg82-inbox-item b{font-size:17px}.tg72-main .tg82-inbox-item small,.tg72-main .tg82-inbox-item strong{font-size:13px}
+.tg72-main .tg81-team{min-height:170px}.tg72-main .tg81-mission-item{font-size:14px}
+.tg72-main .tg81-visual-grid>*:nth-child(4n+1){background:linear-gradient(135deg,#dfefff,#f7fbff)}
+.tg72-main .tg81-visual-grid>*:nth-child(4n+2){background:linear-gradient(135deg,#fcebd4,#fff9f1)}
+.tg72-main .tg81-visual-grid>*:nth-child(4n+3){background:linear-gradient(135deg,#eae3ff,#f8f5ff)}
+.tg72-main .tg81-visual-grid>*:nth-child(4n+4){background:linear-gradient(135deg,#d9f1eb,#f3faf8)}
+.tg90-trace-header{display:flex;justify-content:space-between;align-items:center;padding:8px 18px;font-size:15px;color:#1b406a}
+.tg90-agent-nodes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:0 18px 8px}
+.tg90-agent-node{border:1px solid #ceddf1;background:#edf3ff;text-align:center;border-radius:10px;padding:10px 5px;font-size:12px;font-weight:700;color:#224972}
+.tg90-agent-node[data-status="working"]{background:#d1e9fc;border-color:#1785ac;box-shadow:0 0 0 2px #87c6e44d}
+.tg90-agent-node[data-status="failed"]{background:#ffe8df;border-color:#dc8a70}
+.tg90-agent-node[data-status="finished"]{background:#def3e8;border-color:#8ac6b3}
+.tg90-agent-node small{display:block;font-weight:500;margin-top:4px}
+#tg82AgentTrace{max-height:160px;overflow:auto}
+#tg82AgentTrace>div{background:#f0f5fb;padding:7px 10px;border-radius:7px;margin:4px 0;font-size:13px}
+#tg82AgentApp .ns-settings summary{font-size:15px;font-weight:700;color:#173e73}
+#tg82AgentApp .ns-settings input,#tg82AgentApp .ns-settings select,#tg82AgentApp .ns-settings button{font-size:14px;min-height:38px}
+#tg82AgentApp .ns-settings-body{gap:10px}
+.tg90-retry{padding:20px;display:grid;gap:12px}
+.tg90-retry button{justify-self:start}
+@media(min-width:1100px){.tg72-shell.ops{grid-template-columns:260px minmax(0,1fr)}}
+@media(min-width:1500px){.tg72-shell.ops{grid-template-columns:274px minmax(0,1fr)}}
+@media(min-width:851px) and (max-width:1099px){.tg72-shell.ops{grid-template-columns:235px minmax(0,1fr)}.tg72-shell.ops .tg72-sidebar nav button{font-size:15px}.tg81-map-room .ops-map-layout{grid-template-columns:1fr!important}}
+@media(max-width:850px){.tg72-shell.ops .tg72-sidebar{width:min(280px,85vw)}.tg81-map-room .ops-map-layout{grid-template-columns:1fr!important}.tg81-map-room .ops-side{max-height:unset}.tg72-shell .tg72-panel{border-radius:14px}.tg90-agent-nodes{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){.tg72-shell *,.tg82-agent-dialog *{scroll-behavior:auto!important}}
+.tg90-map-preview .tg72-map{height:clamp(300px,43vh,500px);border-radius:16px}
+.tg90-map-preview{margin:0 0 12px}
+body[data-mode="home"] .nx-welcome{max-width:1320px;margin:0 auto}
+body[data-mode="home"] .v5-welcome{min-height:unset!important;grid-template-columns:minmax(0,1fr) minmax(180px,.36fr);max-width:1080px;margin:0 auto 18px}
+body[data-mode="home"] .v5-welcome>div:first-child{padding:22px 26px!important}
+body[data-mode="home"] .v5-welcome h1{font-size:clamp(28px,3.5vw,44px);line-height:1.07;margin:0 0 10px}
+body[data-mode="home"] .v5-welcome p{font-size:15px;margin:0 0 12px}
+body[data-mode="home"] .v5-welcome-map{height:auto;min-height:unset!important}
+body[data-mode="home"] .tg-two-primary{max-width:1080px;margin:0 auto;gap:18px}
+body[data-mode="home"] .nx-sectionhead{max-width:1080px;margin-left:auto;margin-right:auto}
+body[data-mode="home"] .nx-sectionhead p:empty{display:none}
+@media(max-width:720px){body[data-mode="home"] .v5-welcome{grid-template-columns:1fr}body[data-mode="home"] .v5-welcome-map{display:none}}
+
+/* Main dialog is the single settings scroll surface; the close control remains visible. */
+.tg82-agent-dialog{max-height:calc(100dvh - 24px);overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-gutter:stable}
+.tg82-agent-dialog>header{position:sticky;top:0;z-index:9}
+#tg82AgentApp{height:auto;max-height:none;min-height:280px;overflow:visible}
+@media(max-width:720px){.tg82-agent-dialog{max-width:calc(100vw - 12px);width:calc(100vw - 12px);max-height:calc(100dvh - 12px);border-radius:14px}.tg82-agent-dialog>header{padding:10px 12px}#tg82AgentApp{margin:8px}}

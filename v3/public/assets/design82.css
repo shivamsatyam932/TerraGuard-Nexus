@@ -1,0 +1,23 @@
+.tg82-agent-launch{background:linear-gradient(125deg,#dff4ff,#e8e1ff)!important;color:#123047!important;border-color:#b7dbf4!important;white-space:nowrap}
+.tg82-agent-dialog{width:min(960px,95vw);max-width:95vw;max-height:92dvh;padding:0;border:1px solid #bad9ed;border-radius:20px;background:#f4f9fe;color:#123047;box-shadow:0 30px 80px #12304740;overflow:auto}
+.tg82-agent-dialog::backdrop{background:#12304770;backdrop-filter:blur(5px)}
+.tg82-agent-dialog>header{display:flex;align-items:center;justify-content:space-between;background:linear-gradient(110deg,#d9edff,#e9e1ff,#ffebdb);padding:18px 22px;gap:16px}
+.tg82-agent-dialog h2{margin:0 0 5px;font-size:24px}.tg82-agent-dialog header p{margin:0;font-size:13px}.tg82-agent-dialog header button{border:1px solid #bad9ed;background:white;color:#123047;border-radius:12px;font-size:26px;width:42px;height:42px}
+.tg82-agent-consent{display:flex;align-items:flex-start;gap:8px;margin:12px 18px;font-size:14px}.tg82-agent-consent input{margin-top:4px}
+.tg82-agent-presets{display:flex;flex-wrap:wrap;gap:8px;margin:12px 18px}.tg82-agent-presets button,.tg82-agent-presets a{border:1px solid #bdd9ed;background:#e5f3ff;padding:8px 12px;border-radius:10px;color:#123047;font-weight:650;font-size:13px}
+#tg82AgentApp{height:min(500px,52dvh);margin:12px;min-height:260px;background:white;border:1px solid #cbddeb;border-radius:12px;overflow:auto}#tg82AgentTrace{padding:0 18px 12px;font-size:12px;line-height:1.5}
+.tg82-count{margin-left:auto;background:#dce9ff;color:#1d4ed8;border-radius:16px;padding:2px 9px;font-size:12px}.tg82-inbox{display:grid;gap:8px;margin:0 0 15px}.tg82-inbox-item{display:flex;align-items:center;gap:10px;text-align:left;padding:13px;border:1px solid #c6ddf0;background:linear-gradient(110deg,#e6f4ff,#fff6e5);border-radius:12px;color:#123047}.tg82-inbox-item>span{width:38px;height:38px;display:grid;place-items:center;background:#d0e7fc;border-radius:10px}.tg82-inbox-item>div{flex:1}.tg82-inbox-item small{display:block;margin-top:4px}.tg82-inbox-item strong{font-size:12px;color:#9a3412}
+.tg82-facts{background:#f0f7ff;border:1px solid #d7e6f4;padding:12px;border-radius:12px;margin:10px 0}.tg82-facts h4{margin:0 0 10px}.tg82-fact-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.tg82-fact-grid>div{padding:8px;background:#dbeeff;border-radius:8px}.tg82-fact-grid>div:nth-child(2){background:#ffe7dd}.tg82-fact-grid>div:nth-child(3){background:#e8e4ff}.tg82-fact-grid>div:nth-child(4){background:#fff2d6}.tg82-fact-grid small,.tg82-fact-grid b{display:block;overflow-wrap:anywhere}.tg82-fact-grid b{font-size:13px}.tg82-original{font-size:14px;background:#fff;padding:9px;border-left:3px solid #0284c7;border-radius:5px;margin:9px 0}.tg82-clarify{font-size:13px;color:#874d0c}.tg82-proposal{background:#e5e9ff;border:1px solid #cbd0f8;border-radius:8px;padding:9px;margin:8px 0}.tg82-proposal p{font-size:13px;margin:5px 0}
+.tg72-main [data-page="requests"] .tg72-section,.tg72-main [data-page="facilities"] .tg72-section,.tg72-main [data-page="citizen-messages"] .tg72-section{background:linear-gradient(145deg,#fff,#f0f7ff 75%,#f4efff)}
+@media(max-width:720px){.tg82-agent-launch span{display:none}.tg82-agent-launch{padding:7px!important}.tg82-agent-dialog{max-height:94dvh}.tg82-agent-dialog>header{padding:12px}.tg82-agent-consent{font-size:12px}.tg82-inbox-item{flex-wrap:wrap}}
+@media(prefers-reduced-motion:no-preference){.tg82-inbox-item,.tg82-agent-launch{transition:transform .16s,box-shadow .16s}.tg82-inbox-item:hover,.tg82-agent-launch:hover{transform:translateY(-2px);box-shadow:0 5px 14px #12304720}}
+
+#tg82Stage{margin:12px 18px;padding:12px;background:#ece9ff;border-radius:10px;border:1px solid #cbd0f8}#tg82Stage button{margin-right:8px;padding:9px;border:1px solid #b1c2e8;border-radius:8px;background:white;color:#123047;font-weight:650}
+
+.tg82-connect-note{padding:10px 14px;margin:8px 18px;background:#e5f3ff;border:1px solid #c8deed;border-radius:12px;font-size:14px;line-height:1.4}.tg82-agent-launch[data-connected="true"]{border-color:#9897df!important}.v5-compose{flex-wrap:wrap}
+
+/* The original art is a two-by-two image atlas (1268×1241).
+   Match one tile's aspect ratio and display the whole tile, not a cropped banner. */
+body[data-mode="home"] .tg-two-primary .nx-modevisual{height:auto;aspect-ratio:1268/1241;background-size:200% 200%;background-repeat:no-repeat}
+body[data-mode="home"] .tg-two-primary .nx-modevisual.citizen{background-position:0 0}
+body[data-mode="home"] .tg-two-primary .nx-modevisual.command{background-position:0 100%}

@@ -1,0 +1,4 @@
+import test from "node:test";import assert from "node:assert/strict";import "../v3/public/assets/safety81.js";
+test("safety summary states absent data without false all-clear",()=>{const s=globalThis.TG81Safety.summary({location:"Patna",assessment:{available:0}});assert.match(s.text,/unavailable/);assert.match(s.text,/cannot confirm/);assert.doesNotMatch(s.text,/model sources/);});
+test("Hindi safety summary and official warning",()=>{const s=globalThis.TG81Safety.summary({location:"पटना",assessment:{available:1},alerts:{official:{warnings:[{category:"Flood"}]}},lang:"hi"});assert.match(s.title,/चेतावनी/);assert.match(s.text,/बाढ़/);assert.doesNotMatch(s.text,/model sources/);});
+test("unique native emergency numbers",()=>{const n=globalThis.TG81Safety.numbers;assert.equal(n.length,10);assert.equal(new Set(n.map(x=>x[0])).size,n.length);assert.equal(n[0][0],"112");});

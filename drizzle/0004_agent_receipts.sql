@@ -1,0 +1,10 @@
+CREATE TABLE IF NOT EXISTS tg_agent_steps (
+ id TEXT PRIMARY KEY, room TEXT NOT NULL REFERENCES tg_rooms(id) ON DELETE CASCADE,
+ incident TEXT NOT NULL REFERENCES tg_incidents(id) ON DELETE CASCADE,
+ agent TEXT NOT NULL, tool TEXT NOT NULL, status TEXT NOT NULL, detail TEXT NOT NULL, created INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS tg_steps_room ON tg_agent_steps(room,created);
+CREATE TABLE IF NOT EXISTS tg_voice (
+ incident TEXT PRIMARY KEY REFERENCES tg_incidents(id) ON DELETE CASCADE,
+ mime TEXT NOT NULL, data TEXT NOT NULL, created INTEGER NOT NULL
+);

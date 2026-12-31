@@ -1,0 +1,3 @@
+# Release 9.2
+Both deployments serve the same main application, full original imagery, citizen and operations interfaces, and registered website actions. The judge deployment has its own D1 database; private training rooms remain role-code protected, isolated and expire after 24 hours. No real dispatch is possible.
+The optional shared inference gateway requires a dedicated free OpenRouter credential in the server-only TG_PUBLIC_OPENROUTER_KEY environment variable for each deployment. Until provisioned, visitors can authorize their own free model; server-side incident model proposals are limited to verified deterministic receipts. The gateway enforces a fixed free router and persistent quotas. Never copy browser credentials between origins or include them in source.

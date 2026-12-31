@@ -1,0 +1,104 @@
+{
+  "brand": "TerraGuard Nexus",
+  "networks": [
+    {
+      "name": "terraguard",
+      "front_man": "coordination_agent",
+      "hocon": "./terraguard.network.json",
+      "description": "Use role-scoped website tools, compare geographic evidence and coordinate a fictional disaster response with human approval.",
+      "tags": [
+        "agentified-website",
+        "disaster-planning",
+        "training"
+      ],
+      "sample_queries": [
+        "Interpret my fictional citizen message and propose editable fields.",
+        "Read the submitted fictional exercise, ask the rescue and command agents to draft a plan and review it.",
+        "Compare mapped options for the Chapra exercise and explain uncertainty.",
+        "Use the resource peer to check fictional shelter capacity for Tokyo.",
+        "What can you do on this website? Read the current page and role.",
+        "Read my consented local weather and AQI; explain missing information."
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://openrouter.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://openrouter.ai/api/v1"
+  },
+  "allowed_peers": [
+    "https://terraguard-resource-network-2027.sandyelm16384.chatgpt.site"
+  ],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": []
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "terraguard",
+    "front_man": "coordination_agent",
+    "available": false,
+    "reason": "No public MCP facade; browser runtime only."
+  },
+  "theme": {
+    "primary": "#0284C7"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "terraguard",
+        "front_man": "coordination_agent",
+        "aliases": [
+          "terraguard",
+          "disaster-planning"
+        ],
+        "url": "terraguard"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./action-bridge.html",
+    "agentTools": [
+      "read_scenarios",
+      "read_exercise",
+      "compute_allocation",
+      "draft_exercise_plan",
+      "map_handoff",
+      "read_report_draft",
+      "propose_report_fields",
+      "propose_command_review",
+      "compare_routes",
+      "read_shared_incidents",
+      "get_shared_recommendation",
+      "draft_shared_review",
+      "read_website_context",
+      "open_website_section",
+      "read_local_environment",
+      "read_local_alerts",
+      "find_local_facilities",
+      "compare_citizen_routes",
+      "read_workspace_incidents",
+      "recommend_workspace_team",
+      "stage_workspace_review",
+      "read_workspace_draft",
+      "read_workspace_map_filters",
+      "filter_workspace_map",
+      "focus_workspace_incident"
+    ]
+  }
+}

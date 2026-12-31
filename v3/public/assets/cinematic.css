@@ -1,0 +1,25 @@
+/* TerraGuard cinematic components. Scoped, responsive, independent of app layout. */
+.tg-cinema{position:relative;isolation:isolate;overflow:hidden;width:100%;min-height:250px;aspect-ratio:832/468;border-radius:22px;background:#06152f center center/cover no-repeat;color:#edf9ff;display:flex;align-items:center;box-shadow:0 20px 55px #071a3b26;font-family:inherit}
+.tg-cinema__video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;border:0;z-index:-3}
+.tg-cinema__shade{position:absolute;inset:0;z-index:-2;background:linear-gradient(90deg,#041225da 0%,#07152d8a 34%,transparent 72%),linear-gradient(0deg,#041326b0 0%,transparent 24%);pointer-events:none}
+.tg-cinema--aurora .tg-cinema__shade{background:linear-gradient(90deg,#06152e82,transparent 85%),linear-gradient(0deg,#08132aab,transparent 27%)}
+.tg-cinema__copy{margin:clamp(18px,5vw,60px);max-width:43%;padding:0 0 25px;text-wrap:balance}
+.tg-cinema__brand{display:flex;align-items:center;gap:.55rem;color:#a9d9fc;font-weight:700;font-size:clamp(9px,1vw,12px);letter-spacing:.18em;line-height:1.6}
+.tg-cinema__brand-mark{width:.74em;height:.74em;border:1.5px solid #6feaff;transform:rotate(45deg);border-radius:2px;box-shadow:0 0 15px #6feaff90;display:inline-block;flex-shrink:0}
+.tg-cinema__title{font-size:clamp(22px,4.4vw,66px);font-weight:740;letter-spacing:-.048em;line-height:1.03;margin:.65rem 0 .5rem;color:#fff;text-shadow:0 4px 25px #06162c86}
+.tg-cinema__subtitle{font-size:clamp(12px,1.5vw,17px);line-height:1.55;margin:.5rem 0;color:#b7d9ef;font-weight:500}
+.tg-cinema__footer{position:absolute;bottom:14px;left:clamp(15px,3.2vw,34px);right:clamp(15px,3.2vw,34px);display:flex;justify-content:space-between;align-items:center;gap:16px;z-index:3}
+.tg-cinema__attribution{font-size:clamp(9px,1.1vw,11px);color:#d0e9f9b8;max-width:65%;line-height:1.4}
+.tg-cinema__actions{display:flex;justify-content:flex-end;gap:.55rem;flex-shrink:0}
+button.tg-cinema__button{appearance:none;display:inline-flex;align-items:center;justify-content:center;background:#062546b0;color:#f4faff;border:1px solid #8ccef14d;min-height:34px;min-width:40px;cursor:pointer;border-radius:9px;padding:7px 14px;line-height:1.15;font-size:12px;font-weight:700;box-shadow:0 5px 13px #06162a50;transition:background .2s,border-color .2s}
+button.tg-cinema__button:hover{background:#134678c9;border-color:#91d6ffad}
+button.tg-cinema__button:focus-visible{outline:2px solid #78e5f8;outline-offset:2px}
+button.tg-cinema__button--primary{background:#c3ecff;color:#103858;border-color:#c3ecff}
+button.tg-cinema__button--primary:hover{background:#fff;color:#0c365e}
+.tg-cinema__progress{height:2px;position:absolute;bottom:0;left:0;right:0;background:#95d6ff22;pointer-events:none}
+.tg-cinema__bar{display:block;height:100%;width:0;background:linear-gradient(90deg,#6ad5ff,#c3f8ff);box-shadow:0 0 14px #6bdcffb5;transition:width .15s linear}
+.tg-cinema__error{position:absolute;bottom:60px;left:18px;max-width:80%;font-size:13px;background:#162b48db;padding:8px 12px;border-radius:8px}
+.tg-cinema [hidden]{display:none!important}
+.tg-cinema--paused .tg-cinema__brand-mark,.tg-cinema--reduced .tg-cinema__bar{box-shadow:none}
+@media(max-width:580px){.tg-cinema{border-radius:15px;min-height:240px;aspect-ratio:4/3}.tg-cinema__copy{max-width:58%;margin:17px}.tg-cinema__title{font-size:clamp(24px,7vw,44px)}.tg-cinema__shade{background:linear-gradient(90deg,#04152cdf 0,#07193170 70%,transparent),linear-gradient(0deg,#06162cb0,transparent 28%)}.tg-cinema__attribution{max-width:55%;font-size:9px}.tg-cinema__footer{left:12px;right:12px;gap:8px}button.tg-cinema__button{padding:7px 9px;font-size:11px;min-height:35px}}
+@media(prefers-reduced-motion:reduce){.tg-cinema *{transition:none!important;animation:none!important}}

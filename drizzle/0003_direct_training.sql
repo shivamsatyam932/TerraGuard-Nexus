@@ -1,0 +1,1 @@
+CREATE TABLE IF NOT EXISTS tg_direct (incident TEXT PRIMARY KEY REFERENCES tg_incidents(id) ON DELETE CASCADE, lat REAL, lon REAL, source TEXT, accuracy REAL, original TEXT NOT NULL, category TEXT NOT NULL, created INTEGER NOT NULL);
