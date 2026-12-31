@@ -45,6 +45,6 @@ test('reverse lookup returns only approximate locality, not snapped provider coo
  try{const r=await request('/api/reverse',{lat:25.61,lon:85.13});assert.equal(r.status,200);const a=await r.json();assert.deepEqual(a,{locality:'Locality, Patna, Bihar',source:'OpenStreetMap / Nominatim',approximate:true});assert.equal((await request('/api/reverse',{lat:90,lon:0})).status,400)}finally{globalThis.fetch=original}
 });
 test('release loads GPS script and exposes explicit starting point confirmation',async()=>{
- const h=await(await worker.fetch(new Request('https://fixture.test/'))).text();assert.match(h,/location53\.js\?v=9\.2\.0/);
+ const h=await(await worker.fetch(new Request('https://fixture.test/'))).text();assert.match(h,/location53\.js\?v=9\.2\.1/);
  const j=await(await worker.fetch(new Request('https://fixture.test/assets/nexus.js?v=5.9.0'))).text();assert.match(j,/TGLocator\.sample/);assert.match(j,/Choose on map/);assert.match(j,/Confirm this location/);assert.match(j,/Distances are straight-line estimates/);assert.match(j,/selected!==origin/);assert.match(j,/const uncertain=p.source==="device"&&!TGLocator.canConfirm\(p\)/);assert.doesNotMatch(j,/enableHighAccuracy:false/);
 });
