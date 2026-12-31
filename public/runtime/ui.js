@@ -318,6 +318,40 @@ fieldset.ns-w-row{min-width:0;margin:0;padding:0;border:0}
 .ns-settings-advanced-body{display:flex;flex-direction:column;gap:6px;padding:2px 0 4px}
 .ns-hint{font-size:11px;color:var(--ns-muted,#777);margin-top:-2px}
 .ns-hint.warn{color:#b45309;font-weight:600}
+
+/* TerraGuard: let the containing dialog / page scroll naturally. A fixed
+   runtime grid clipped the expanded provider configuration inside .ns-chat. */
+#tg82AgentApp,#agent-app{height:auto;min-height:280px;max-height:none;overflow:visible}
+:is(#tg82AgentApp,#agent-app) .ns-app{height:auto;min-height:280px;max-height:none;overflow:visible;grid-template-rows:auto auto;align-items:start}
+:is(#tg82AgentApp,#agent-app) .ns-main{overflow:visible;align-self:start}
+:is(#tg82AgentApp,#agent-app) .ns-chat{overflow:visible;min-height:0;height:auto;max-height:none}
+:is(#tg82AgentApp,#agent-app) .ns-chat>.ns-settings{flex:0 0 auto;min-height:0;max-height:none;overflow:visible;border-bottom:1px solid var(--ns-border,#e2e2e2)}
+:is(#tg82AgentApp,#agent-app) .ns-msgs{min-height:110px;max-height:clamp(160px,38dvh,400px);overflow-y:auto;overflow-x:hidden;flex:1 1 auto}
+:is(#tg82AgentApp,#agent-app) .ns-inputbar{flex:0 0 auto}
+:is(#tg82AgentApp,#agent-app) .ns-header{flex-wrap:wrap;min-width:0}
+:is(#tg82AgentApp,#agent-app) .ns-settings{scroll-margin-top:76px}
+:is(#tg82AgentApp,#agent-app) .ns-settings-body{min-width:0;gap:10px;font-size:14px}
+:is(#tg82AgentApp,#agent-app) .ns-settings-body label{margin:3px 0}
+:is(#tg82AgentApp,#agent-app) .ns-settings-body :is(input,select,button){min-height:40px;max-width:100%;font-size:14px}
+:is(#tg82AgentApp,#agent-app) .ns-settings-body input{width:100%}
+:is(#tg82AgentApp,#agent-app) .ns-settings summary{font-size:15px;font-weight:700}
+:is(#tg82AgentApp,#agent-app) .ns-agents,:is(#tg82AgentApp,#agent-app) .ns-dev{max-height:min(65dvh,600px);align-self:start;overflow:auto}
+.ns-provider-connect:empty{display:none}
+.ns-provider-connect{display:grid;gap:8px}
+.ns-provider-connect #ns-connect-openrouter{width:100%;min-height:44px;font-weight:700}
+.ns-otari-options{display:flex;flex-wrap:wrap;gap:6px}
+.ns-provider-connect .ns-otari-options button{background:#eef6ff;color:#164c79;border:1px solid #bbd9f0}
+.ns-key-help>summary{cursor:pointer;font-weight:600}
+.ns-key-help[open]>:not(summary){margin-top:7px}
+.ns-key-help:not([open])>:not(summary){display:none}
+@media(max-width:720px){
+ :is(#tg82AgentApp,#agent-app) .ns-app{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto auto auto;padding:8px;gap:10px}
+ :is(#tg82AgentApp,#agent-app) .ns-header{grid-column:1}
+ :is(#tg82AgentApp,#agent-app) .ns-main{grid-column:1;grid-row:2}
+ :is(#tg82AgentApp,#agent-app) .ns-split{display:none}
+ :is(#tg82AgentApp,#agent-app) :is(.ns-agents,.ns-dev){grid-column:1;grid-row:3;max-height:360px}
+ :is(#tg82AgentApp,#agent-app) .ns-llmbadge{margin-left:0}
+}
 `;
 
 const KIND_TAG = {
@@ -370,16 +404,16 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
   const settingsBodyHtml = `
     <div class="ns-settings-body">
       <div class="ns-in-use" id="ns-in-use"></div>
-      <label>Saved setup <select id="ns-profile"></select></label>
-      <div class="ns-key-help"${needsByok ? "" : " hidden"}>
-        <strong>Don't have an API key?</strong>
-        <p>An API key is a private code from an AI provider. It lets this page use that provider for you; it is not your password.</p>
-        <a href="${API_KEY_HELP_URL}" target="_blank" rel="noopener noreferrer">What is an API key and how do I get one? <span aria-hidden="true">↗</span></a>
-        <p>Choose a provider below and create a key. Its recommended settings will be filled in for you.</p>
-        <div class="ns-key-providers">${providerLinksHtml}</div>
-        <div class="ns-hint">Free tiers have usage limits and may vary by region. Other providers may require billing.</div>
+      <div class="ns-provider-connect">
+        ${canConnect ? `<button id="ns-connect-openrouter" type="button">Connect with OpenRouter</button>
+          <div class="ns-hint">Sign in and authorize a free model. Free usage has limits.</div>` : ""}
+        ${canConnectOtari ? `<div class="ns-otari-options"><button id="ns-connect-otari" type="button">Connect with Otari (US)</button>
+          <button id="ns-connect-otari-eu" type="button">Connect with Otari (EU)</button></div>
+          <div class="ns-hint">Choose your Otari account region and review spending limits before authorizing.</div>` : ""}
       </div>
+      <label>Saved setup <select id="ns-profile"></select></label>
       <label><span>API key <span aria-hidden="true">*</span></span><input id="ns-key" type="password" autocomplete="off" placeholder="Paste your API key" required aria-required="true"></label>
+      <div class="ns-start-actions"><button id="ns-apply">Save and start</button></div>
       <div class="ns-openrouter-key" hidden>
         <a href="https://openrouter.ai/settings/keys" target="_blank" rel="noopener noreferrer">Manage this key on OpenRouter <span aria-hidden="true">↗</span></a>
         <div class="ns-hint">See what it spends, set a spending limit, or revoke it.</div>
@@ -388,16 +422,13 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
         <a href="${OtariConnect.KEYS_PAGE_URL}" target="_blank" rel="noopener noreferrer">Manage this key on Otari <span aria-hidden="true">↗</span></a>
         <div class="ns-hint">See what it spends, or revoke it.</div>
       </div>
-      <div class="ns-start-actions">
-        <button id="ns-apply">Save and start</button>
-        ${canConnectOtari ? `<span class="ns-or">or</span>
-        <button id="ns-connect-otari" type="button">Connect with Otari (US)</button>
-        <button id="ns-connect-otari-eu" type="button">Connect with Otari (EU)</button>` : ""}
-        ${canConnect ? `<span class="ns-or">or</span>
-        <button id="ns-connect-openrouter" type="button">Connect with OpenRouter</button>` : ""}
-      </div>
-      ${canConnectOtari ? `<div class="ns-hint">Connect with Otari: pick the region your Otari account is in, sign in to otari.ai and approve a key for this site, with nothing to copy. You choose its spending limit and when it expires.</div>` : ""}
-      ${canConnect ? `<div class="ns-hint">Connect with OpenRouter: sign in and approve a key for this site, with nothing to copy. It uses a free model, which has a daily limit.</div>` : ""}
+      <details class="ns-key-help"${needsByok ? "" : " hidden"}>
+        <summary>Other providers and API key help</summary>
+        <p>An API key is private. Keep it in your browser, never in a chat or public report.</p>
+        <a href="${API_KEY_HELP_URL}" target="_blank" rel="noopener noreferrer">How to get an API key</a>
+        <div class="ns-key-providers">${providerLinksHtml}</div>
+        <div class="ns-hint">Free tiers have usage limits and may vary by region. Other providers may require billing.</div>
+      </details>
       <details class="ns-settings-advanced">
         <summary>Advanced settings (optional)</summary>
         <div class="ns-settings-advanced-body">
@@ -435,10 +466,10 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
     </div>`;
   const chatHtml = `
     <div class="ns-chat">
+      ${settingsSlot ? "" : settingsHtml}
       <div class="ns-msgs" id="ns-msgs">
         <div class="ns-msg bot">${escapeHtml(title)}\n\n${escapeHtml(needsByok ? setupMessage : "Ask me anything to see the web of agents in action.")}</div>
       </div>
-      ${settingsSlot ? "" : settingsHtml}
       <div class="ns-inputbar" data-turn-active="false">
         <input id="ns-input" class="ns-input" placeholder="Type a request…" />
         <button id="ns-send" class="ns-send">Send</button>
