@@ -52,7 +52,7 @@ body[data-mode="home"] .nx-modecard p{font-size:16px;line-height:1.5}
 @media(max-width:480px){body[data-mode="home"] .nx-modecard .nx-modecopy{padding:15px}.tg91-agenttitle h2{font-size:21px}.tg92-route-row{font-size:14px}.tg72-shell .tg72-top h1{font-size:27px}}
 @media(prefers-reduced-motion:reduce){body[data-mode="home"] .nx-modecard,.tg72-main .tg82-inbox-item{transition:none!important;transform:none!important}}
 
-/* 9.2.1: Keep the complete original atlas tiles within a laptop-height landing
+/* 9.2.2: Keep the complete original atlas tiles within a laptop-height landing
    screen. A side-by-side image/copy arrangement keeps text comfortably sized.
    Mobile stays naturally scrollable, with uncropped full-width tiles. */
 body[data-mode="home"] .nx-welcome .v5-welcome{grid-template-columns:1fr;max-width:1180px;background:linear-gradient(115deg,#fafdff,#eaf5ff 58%,#f2eeff);margin-bottom:0}

@@ -4,7 +4,8 @@ export function decorateAI(root,r,{status,connect,advanced,mic,speak,stop,langua
  let capture=null,base="",verified=false,failed=false;
  const ready=()=>!!(r.engine.publisherFundedLLM||(r.engine.byokKey&&r.engine.byokKey!=="demo"));
  function render(){const ok=ready();if(status){status.textContent=verified?"Live AI · response received":failed?"AI temporarily unavailable":ok?"AI ready":"Free AI · connect once";status.dataset.state=verified?"live":failed?"error":ok?"ready":"pending"}if(connect){connect.hidden=ok&&!failed;connect.textContent=failed?"Connection options":"Connect free AI"}onState({ready:ok,verified,failed})}
- root.classList.add("tg91-runtime");if(settings)settings.open=false;
+ root.classList.add("tg91-runtime");if(settings){settings.id="tg91ProviderSettings";settings.open=false;advanced?.setAttribute("aria-controls",settings.id)}
+ for(const [id,mark] of [["ns-key","key"],["ns-apply","key-save"],["ns-input","input"],["ns-send","send"]])q(id)?.setAttribute("data-agent-check",mark);
  if(message?.firstElementChild){message.firstElementChild.textContent=ready()?"Hi, I’m TerraGuard AI. Ask me about your surroundings or a training incident.":"Hi, I’m TerraGuard AI. Connect free AI once to ask questions. Safety tools and the training demo work without AI."}
  input.placeholder="Ask TerraGuard anything…";q("ns-send").setAttribute("aria-label","Send message");q("ns-newchat").textContent="New chat";
  const openSettings=()=>{root.classList.add("tg91-advanced");if(settings)settings.open=true;settings?.scrollIntoView({block:"nearest",behavior:"smooth"})};
