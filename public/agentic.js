@@ -1,3 +1,4 @@
+import {decorateAI} from "./agent-experience91.js";
 import {scenario} from "./mission-core.js";
 import {selectExercise,readExercise,act,maps,getFormDraft,updateFormDraft,setAgentConsent,applyProposal,rejectProposal} from "./mission-state.js";
 import {getRouteEvidence} from "./route-evidence.js";
@@ -20,7 +21,7 @@ function render(){
  q("steps").replaceChildren(...names.map((n,i)=>el("span",n,i===idx?"current":i<idx?"done":"")));
  q("reportPreview").textContent=s.report?"Citizen wrote: "+s.report.message:"Waiting for a fictional citizen message.";
  for(const id of ["message","people","urgency","hazard","scenario"]){q(id).disabled=s.status!=="idle";setVal(id,id==="scenario"?f.scenarioId:f[id])}
- q("agentConsent").checked=f.agentConsent;q("interpret").disabled=s.status!=="idle"||!f.agentConsent;q("report").disabled=s.status!=="idle";
+ q("agentConsent").checked=f.agentConsent;if(q("judgeAIConsent"))q("judgeAIConsent").checked=f.agentConsent;q("interpret").disabled=s.status!=="idle"||!f.agentConsent;q("report").disabled=s.status!=="idle";
  const proposed=q("proposal");proposed.replaceChildren();proposed.hidden=!(f.proposal&&s.status==="idle");if(!proposed.hidden){const p=f.proposal;proposed.append(el("h3","AI-proposed fields"),el("p",p.people+" people · urgency "+p.urgency+" · "+p.hazard),el("p",p.explanation,"hint"));const actions=el("div",undefined,"actions"),a=el("button","Apply fields","primary"),b=el("button","Dismiss");a.onclick=()=>safe(applyProposal);b.onclick=()=>safe(rejectProposal);actions.append(a,b);proposed.append(actions)}
  for(const [id,yes] of Object.entries({draft:["reported","planned"].includes(s.status),agentPlan:["reported","planned"].includes(s.status),approve:s.status==="planned",accept:s.status==="approved",enroute:s.status==="accepted",finish:s.status==="enroute"&&s.plan?.unallocatedPeople===0,send:s.status!=="idle",peerQuery:!!s.report}))q(id).disabled=!yes;
  const out=q("allocation");out.replaceChildren();if(s.plan){const p=s.plan,metrics=el("div",undefined,"metrics");for(const [name,n,cls] of [["People planned",p.people-p.unallocatedPeople,""],["Model capacity",p.totalCapacity,""],["Unallocated",p.unallocatedPeople,p.unallocatedPeople?"alert":""]]){const div=el("div",undefined,"metric "+cls);div.append(el("strong",n),el("small",name));metrics.append(div)}out.append(metrics);const teams=el("div",undefined,"teams");for(const t of p.assigned){const row=el("div",undefined,"team");row.append(el("b",t.id),el("span",t.specialty+" · "+t.plannedPeople+"/"+t.capacity));teams.append(row)}out.append(teams,el("p",p.basis,"hint"),el("p",p.checks.join(" · "),"hint"));if(p.unallocatedPeople)out.append(el("p","Cannot complete: "+p.unallocatedPeople+" model people remain unallocated. Revise the fictional assumptions in a new exercise.","proposal"))}
@@ -29,7 +30,7 @@ function render(){
  const logs=q("events");logs.replaceChildren();if(!s.events.length)logs.append(el("p","The first message will appear here.","hint"));for(const evt of s.events){const d=el("div",undefined,"event");d.append(el("b",evt.role),el("time",new Date(evt.at).toLocaleTimeString()),el("p",evt.text));logs.append(d)}
 }
 for(const id of ["message","people","urgency","hazard"])q(id).addEventListener(id==="message"?"input":"change",()=>safe(()=>updateFormDraft({[id]:id==="people"||id==="urgency"?Number(q(id).value):q(id).value})));
-q("agentConsent").onchange=()=>safe(()=>setAgentConsent(q("agentConsent").checked));q("scenario").onchange=select;
+q("agentConsent").onchange=()=>safe(()=>setAgentConsent(q("agentConsent").checked));q("judgeAIConsent").onchange=()=>safe(()=>setAgentConsent(q("judgeAIConsent").checked));q("scenario").onchange=select;
 q("reset").onclick=()=>{if(readExercise().status!=="idle"&&!confirm("Reset the local fictional exercise and clear its conversation?"))return;safe(select)};
 q("report").onclick=()=>safe(()=>act("report",getFormDraft()));q("draft").onclick=()=>safe(()=>act("plan",readExercise().report));
 for(const id of ["approve","accept","enroute","finish"])q(id).onclick=()=>safe(()=>act(id));
@@ -69,6 +70,10 @@ function sharedInit(){if(!q("sharedRoom"))return;sharedAvailable().then(availabl
 initMap();select();q("onlineTiles").click();icons();sharedInit();
 try{
  const runtime=await boot("#agent-app",{originUrl:location.origin,sandboxWorkerUrl:new URL("/runtime/sandbox-worker.js",location.href).href});
+ const ui=decorateAI(q("agent-app"),runtime,{status:q("judgeAIStatus"),connect:q("judgeAIConnect"),advanced:q("judgeAdvanced"),mic:q("judgeMic"),speak:q("judgeSpeak"),stop:q("judgeStop"),voiceStatus:q("judgeVoiceStatus"),language:()=>q("voice81Language").value.startsWith("hi")?"hi":"en"});
+ const prompts={Citizen:[["Interpret report","Delegate to citizen_agent and read my editable fictional report. Propose fields for my review; do not submit."],["Check scenario","Read the current fictional scenario, location and limitations."]],Command:[["Review incident","Read my submitted fictional incident. Consult command_agent and rescue_agent; summarize priority and resources without approving."],["Prepare plan","Read my submitted fictional exercise. Consult rescue_agent and navigation_agent, draft a plan and request command review. Do not approve."]],Rescue:[["Mission summary","Read current exercise, delegate to rescue_agent, summarize mission status and capacity; do not change status."],["Compare routes","Delegate to navigation_agent and compare actual mapped training paths, explaining limitations."]]};
+ let role="Citizen";const renderPrompts=()=>{q("judgePrompts").replaceChildren();for(const [name,prompt] of prompts[role]){const b=el("button",name);b.type="button";b.onclick=()=>promptModel(prompt);q("judgePrompts").append(b)}document.querySelectorAll("[data-judge-role]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.judgeRole===role)))};
+ document.querySelectorAll("[data-judge-role]").forEach(b=>b.onclick=()=>{if(q("ns-newchat").disabled){q("judgeAIStatus").textContent="Wait for the current response.";return}role=b.dataset.judgeRole;q("ns-newchat").click();renderPrompts()});renderPrompts();
  const traceRoot=q("agentTrace"),traceList=el("div");
  runtime.trace.addEventListener("event",({detail:e})=>{
   // Display only actual invocation names/status; do not reproduce model inputs or tool argument content.

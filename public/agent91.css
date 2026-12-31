@@ -1,0 +1,38 @@
+/* TerraGuard 9.1 — agent-first, single presentation surface, no nested modal. */
+.tg91-assistant[hidden]{display:none!important}
+.tg91-assistant{color:#123047;background:linear-gradient(135deg,#e7f5ff 0%,#eef0ff 65%,#fff3e8 100%);border:1px solid #c7dce9;border-radius:20px;overflow:hidden;box-shadow:0 8px 25px #284f7820;margin:0 0 18px;scroll-margin-top:105px;min-width:0}
+.tg91-agenthead{display:flex;align-items:center;gap:12px;padding:17px 18px;flex-wrap:wrap}
+.tg91-agentmark{display:grid;place-items:center;width:46px;height:46px;border-radius:15px;background:#1269ad;color:white;box-shadow:0 5px 14px #1269ad33}
+.tg91-agentmark svg{width:25px;height:25px}.tg91-agenttitle{flex:1;min-width:140px}.tg91-agenttitle h2{font-size:22px;margin:0!important;letter-spacing:-.025em}.tg91-agenttitle p{margin:3px 0 0;font-size:14px;color:#43647b}
+.tg91-status{display:inline-flex;align-items:center;min-height:30px;border-radius:20px;padding:5px 12px;font-size:13px;font-weight:700;background:#fff5da;color:#825209}
+.tg91-status[data-state="live"],.tg91-status[data-state="ready"]{background:#daf4eb;color:#176448}.tg91-status[data-state="error"]{background:#ffe2dc;color:#9d2921}
+.tg91-icon,.tg91-voice button{display:inline-flex;align-items:center;gap:7px;justify-content:center;border:1px solid #c6dbea;border-radius:11px;background:#ffffffd9;color:#224966;font-size:14px;min-height:40px;padding:8px 11px;font-weight:600;cursor:pointer}
+.tg91-icon svg,.tg91-voice svg{width:18px;height:18px}.tg91-agentbody{padding:0 18px 15px}.tg91-suggestions{display:flex!important;gap:8px;flex-wrap:wrap;margin:0 0 10px!important}
+.tg91-suggestions button{border-radius:12px!important;min-height:37px;font-size:14px!important;background:#e1f2ff!important;color:#184f7d!important;border:1px solid #cae1f2!important;cursor:pointer;transition:transform .15s,box-shadow .15s}
+.tg91-suggestions button:nth-child(2n){background:#eee7ff!important;color:#563b85!important;border-color:#ddd3fa!important}.tg91-suggestions button:nth-child(3n){background:#ffecd7!important;color:#86501e!important;border-color:#f4d9bd!important}
+.tg91-suggestions button:hover,.tg91-voice button:hover{transform:translateY(-1px);box-shadow:0 4px 12px #15395d17}
+.tg91-consentline{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:8px 0}
+.tg91-consentline .tg82-agent-consent{margin:0!important;font-size:14px!important;color:#35556d;flex:1 1 260px}.tg91-consentline input{accent-color:#1269ad}
+.tg91-connect{padding:9px 13px;border:0;border-radius:10px;background:#0869ab;color:white;font-weight:700;cursor:pointer;min-height:40px}
+.tg91-loading{padding:18px;color:#35556d}.tg91-voice{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:9px 0}
+.tg91-voice a{font-size:14px;font-weight:650;color:#1762a3;margin-left:auto}.tg91-voice [role=status]{font-size:13px;color:#42647b;flex:1 1 100%}.tg91-voice button[aria-pressed=true]{background:#ffe4df;color:#a72121}
+.tg91-assistant #tg82AgentApp{margin:0!important;border:1px solid #cdddec;border-radius:13px;min-height:unset!important;background:#fff;overflow:visible}
+.tg91-runtime .ns-app{display:block!important;height:auto!important;padding:0!important;min-width:0;overflow:visible!important;background:transparent}
+.tg91-runtime .ns-main{display:block!important;overflow:visible!important}.tg91-runtime .ns-chat{border:0!important;max-width:none!important;min-height:0!important}
+.tg91-runtime:not(.tg91-advanced) .ns-header,.tg91-runtime:not(.tg91-advanced) .ns-action-status,.tg91-runtime:not(.tg91-advanced) .ns-settings,.tg91-runtime:not(.tg91-advanced) .ns-agents,.tg91-runtime:not(.tg91-advanced) .ns-dev,.tg91-runtime .ns-split{display:none!important}
+.tg91-runtime .ns-msgs{min-height:90px!important;max-height:clamp(150px,35dvh,340px)!important;padding:12px 15px!important;overflow:auto!important}
+.tg91-runtime .ns-msg{font-size:15px!important;line-height:1.55!important;border-radius:12px!important;max-width:94%!important;overflow-wrap:anywhere}
+.tg91-runtime .ns-inputbar{padding:10px!important;background:#f4f9fe;border-radius:0 0 12px 12px;align-items:center}
+.tg91-runtime .ns-inputbar input{min-height:44px;font-size:16px!important;background:white}
+.tg91-runtime #ns-send{min-height:44px;background:#0869ab!important}.tg91-runtime #ns-newchat{min-height:44px;font-size:13px!important}
+.tg91-runtime.tg91-advanced .ns-header{padding:10px;flex-wrap:wrap}.tg91-runtime.tg91-advanced .ns-settings{display:block!important;margin:10px}
+.tg91-runtime.tg91-advanced .ns-agents,.tg91-runtime.tg91-advanced .ns-dev{margin:10px;max-height:260px}
+.tg91-evidence{border:1px solid #d5e6ef;border-radius:14px;padding:12px 16px;background:white;color:#224966}
+.tg91-evidence>summary{cursor:pointer;font-weight:650}.tg91-evidence .v5-agent{margin-top:12px}
+.tg91-evidence #askLiveBtn,.tg91-evidence #connectBtn{display:none!important}
+.tg91-assistant #tg90Activity{margin:8px 0 0;background:#ffffff9c;border:1px solid #cdddec;border-radius:12px}
+.tg91-assistant #tg90Activity summary{cursor:pointer;font-size:14px;padding:9px 12px;color:#35556d}.tg91-assistant #tg82AgentTrace{padding:0 12px 10px}
+@media(max-width:720px){.tg91-assistant{border-radius:15px;scroll-margin-top:65px}.tg91-agenthead{padding:12px;gap:8px}.tg91-agentbody{padding:0 11px 10px}.tg91-agenttitle h2{font-size:19px}.tg91-agentmark{width:38px;height:38px}.tg91-status{order:4;font-size:12px}.tg91-runtime .ns-inputbar input{flex:1 1 100%}.tg91-voice a{margin-left:0}.tg91-runtime #ns-newchat{margin-left:auto}}
+@media(prefers-reduced-motion:reduce){.tg91-assistant *{transition:none!important;scroll-behavior:auto!important}}
+
+#assistant.tg91-assistant{grid-column:1/-1;padding:0;margin:0;scroll-margin-top:90px}#assistant .tg91-agentbody{padding-bottom:16px}#assistant #agent-app{height:auto!important;min-height:unset!important;background:#fff;border:1px solid #d0e1ed;border-radius:14px;overflow:visible!important}#assistant .tg91-suggestions button[aria-pressed=true]{background:#1864a1!important;color:white!important;border-color:#1864a1!important}#assistant .agent-visual{margin-top:14px}#assistant #agentTrace{margin-top:12px}#assistant .tg91-consentline label{font-size:14px;color:#35556d}#assistant .tg91-evidence{margin-top:12px}#assistant #runtimeStatus{padding:12px}
