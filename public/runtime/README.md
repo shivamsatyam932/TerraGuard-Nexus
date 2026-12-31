@@ -245,3 +245,6 @@ nsdeploy plans to move to a runtime built on the neuro-san TS package (nsdeploy 
 That runtime has no `website_*` tools yet. Before a site switches to it, move the edits
 above to it and check that it offers those tools and runs a partner network on the
 caller's model and step limit.
+
+
+TerraGuard 9.0 adaptation: first-party artifact reads honor the current site session, while remote peer artifact reads omit credentials. No authentication is bypassed.

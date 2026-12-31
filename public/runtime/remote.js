@@ -4,17 +4,25 @@
 // locally. This is the "fetch-and-run-locally" cross-origin composition model:
 // there is no agent server — the caller's browser runs the peer's published files.
 
+// First-party private Sites need the visitor's existing session. Never forward
+// that session to a peer origin. This does not make private artifacts public.
+export function artifactFetchOptions(url, pageUrl = globalThis.location?.href) {
+  let local = false;
+  try { local = !!pageUrl && new URL(url, pageUrl).origin === new URL(pageUrl).origin; } catch {}
+  return { credentials: local ? "same-origin" : "omit", cache: "no-store" };
+}
+
 export async function fetchManifest(originUrl) {
   const base = originUrl.replace(/\/$/, "");
   const url = `${base}/agent-manifest.json`;
-  const resp = await fetch(url, { credentials: "omit" }); // public file: send no cookies
+  const resp = await fetch(url, artifactFetchOptions(url));
   if (!resp.ok) throw new Error(`manifest fetch ${resp.status} for ${url}`);
   const manifest = await resp.json();
   return { manifest, base, url };
 }
 
 export async function fetchText(url) {
-  const resp = await fetch(url, { credentials: "omit" }); // public file: send no cookies
+  const resp = await fetch(url, artifactFetchOptions(url));
   if (!resp.ok) throw new Error(`fetch ${resp.status} for ${url}`);
   return resp.text();
 }

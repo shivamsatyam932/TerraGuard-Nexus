@@ -7,7 +7,7 @@ async function readArchive(id){
 export async function getRouteEvidence(id,refresh=false){
  scenario(id);
  if(!refresh){try{const archive=await readArchive(id);if(archive)return archive}catch{}}
- try{const response=await fetch("/api/agentic/routes?scenario="+encodeURIComponent(id),{signal:AbortSignal.timeout(14000),credentials:"omit"});if(!response.ok)throw Error("HTTP "+response.status);const result=await response.json();if(result.scenarioId===id&&Array.isArray(result.routes)&&result.routes.length)return result;}
+ try{const response=await fetch("/api/agentic/routes?scenario="+encodeURIComponent(id),{signal:AbortSignal.timeout(14000),credentials:"same-origin"});if(!response.ok)throw Error("HTTP "+response.status);const result=await response.json();if(result.scenarioId===id&&Array.isArray(result.routes)&&result.routes.length)return result;}
  catch{}
  try{const archive=await readArchive(id);if(archive)return {...archive,liveUnavailable:refresh===true}}catch{}
  const s=scenario(id);return {scenarioId:id,origin:s.origin,destination:s.destination,zone:s.zone,radiusM:s.radiusM,routes:[],roads:[],mode:"unavailable",source:"Mapped routing unavailable",warning:"No route geometry returned. Do not assume a route exists or is safe."};
