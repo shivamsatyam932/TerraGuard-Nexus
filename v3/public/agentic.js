@@ -48,7 +48,7 @@ function drawMap(){if(!map||!routeData)return;stopAnimation();features.clearLaye
 }
 function chooseRoute(i){routeIndex=i;drawMap();renderRoutes()}
 function renderRoutes(){const d=routeData,out=q("routeOptions");out.replaceChildren();if(!d)return;q("mapSource").textContent=d.mode==="archived"?(d.liveUnavailable?"Provider unavailable · archived roads":"Archived OSM road geometry"):d.mode==="mapped"?"OSRM · mapped geometry":"Route evidence unavailable";
- q("routeEvidence").textContent=(d.snapM?"Archive snap: "+d.snapM.join(" m / ")+" m. ":"")+(d.retrievedAt?"Retrieved "+new Date(d.retrievedAt).toLocaleTimeString()+". ":"")+d.warning;
+ q("routeEvidence").textContent=(d.source?d.source+" · ":"")+(d.snapM?"Archive snap: "+d.snapM.join(" m / ")+" m. ":"")+(d.retrievedAt?"Retrieved "+new Date(d.retrievedAt).toLocaleTimeString()+". ":"")+d.warning;
  if(!d.routes.length){out.append(el("p","No mapped option available. Only the fictional locations and zone are displayed.","hint"));q("animateRoute").disabled=true;return}
  d.routes.forEach((r,i)=>{const b=el("button",undefined,"route-choice");b.setAttribute("aria-pressed",String(i===routeIndex));b.append(el("b",r.label),el("strong",(r.distanceM/1000).toFixed(2)+" km"),el("small",r.exposureM+" m inside model zone"+(r.durationSeconds?" · "+Math.round(r.durationSeconds/60)+" min model ETA":"")));b.onclick=()=>chooseRoute(i);out.append(b)});
 }
