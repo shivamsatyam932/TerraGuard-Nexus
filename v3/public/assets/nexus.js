@@ -208,6 +208,7 @@ async function findPlaces(kind){
 async function showRoute(dest,zones=[]){
  if(needsReview(selected))return locationDialog(false,false,"",()=>setTimeout(()=>showRoute(dest,zones),0));
  if(!TGNavigation.point(dest))return toast(tr("Invalid destination.","अमान्य गंतव्य।"));
+ if(mode==="citizen"&&window.TG72&&!["navigation","services"].includes(window.TG72.page))window.TG72.show("navigation");
  $("nxDialog").close();if(routeMap){routeMap.remove();routeMap=null}
  const target=$("citizenResults");if(!target)return;
  const origin=selected;lastDestination=dest;lastRouteZones=zones.slice();currentRoutes=[];routePlan=null;
