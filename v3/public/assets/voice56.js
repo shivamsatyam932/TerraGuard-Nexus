@@ -11,7 +11,7 @@ function silenceGate({silenceMs=1400,minSpeechMs=250}={}){
  };
 }
 function create({env=root,language="en-IN",localLanguage=null,deviceId="",onState=()=>{},onText=()=>{}}={}){
- let session=null,worker=null,forceLocal=!!env.navigator?.brave||!!deviceId;
+ let session=null,worker=null,forceLocal=!!deviceId;
  const alive=s=>session===s;
  const stopTracks=s=>s.stream?.getTracks().forEach(t=>t.stop());
  function stopMeter(s){clearInterval(s.meter);s.meter=null;s.audioContext?.close?.().catch(()=>{});s.audioContext=null}
@@ -20,12 +20,12 @@ function create({env=root,language="en-IN",localLanguage=null,deviceId="",onStat
  function cancel(){if(!session)return;const s=session;session=null;release(s);if(worker){worker.terminate();worker=null}onState("idle","")}
  function fail(s,message){if(worker&&s.stage==="transcribing"){worker.terminate();worker=null}end(s,"error",message)}
  async function transcribe(s,blob){
-  if(!alive(s))return;stopMeter(s);stopTracks(s);s.stage="transcribing";onState("transcribing","Preparing speech transcription…");
+  if(!alive(s))return;stopMeter(s);stopTracks(s);s.stage="transcribing";onState("transcribing","Preparing speech transcription. The first use may download a model…");
   try{
    const samples=await env.TGVoice.decode(blob);if(!alive(s))return;
    if(!worker)worker=new env.Worker("/assets/voice-worker51.js?v=5.8.0",{type:"module"});
-   worker.onmessage=({data:m})=>{if(!alive(s))return;if(m.state==="progress")onState("transcribing",m.message+(Number.isFinite(m.percent)?" "+m.percent+"%":""));else if(m.state==="transcript"){onText(String(m.text||""));end(s,"ready","")}else if(m.state==="error")fail(s,"Speech transcription failed. Check your connection and try again.")};
-   worker.onerror=()=>fail(s,"Local speech could not load. Try Chrome or Edge, or type your question.");
+   worker.onmessage=({data:m})=>{if(!alive(s))return;if(m.state==="progress")onState("transcribing",m.message+(Number.isFinite(m.percent)?" "+m.percent+"%":""));else if(m.state==="transcript"){onText(String(m.text||""));end(s,"ready","")}else if(m.state==="error")fail(s,"Speech transcription failed. Check your connection or use your keyboard’s microphone.")};
+   worker.onerror=()=>fail(s,"Speech transcription could not load. Use your phone keyboard’s microphone if available, or type your question.");
    s.timer=setTimeout(()=>fail(s,"Speech transcription timed out. Try again or type your question."),180000);
    worker.postMessage({type:"transcribe",samples,language:localLanguage},[samples.buffer]);
   }catch(e){fail(s,e.message||"Speech transcription failed.")}
@@ -33,13 +33,13 @@ function create({env=root,language="en-IN",localLanguage=null,deviceId="",onStat
  async function record(s){
   if(!alive(s))return;
   s.stage="opening";onState("opening","Allow microphone access to speak.");
-  if(!env.navigator?.mediaDevices?.getUserMedia||!env.MediaRecorder||!env.Worker){fail(s,"Microphone recording is unavailable. Try Chrome or Edge, or type your question.");return}
+  if(!env.navigator?.mediaDevices?.getUserMedia||!env.MediaRecorder||!env.Worker){fail(s,"Microphone recording is unavailable in this browser. Use your phone keyboard’s microphone if available, or type your question.");return}
   try{
    const stream=await env.navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true,...(deviceId?{deviceId:{exact:deviceId}}:{})}});if(!alive(s)){stream.getTracks().forEach(t=>t.stop());return} s.stream=stream;
    const rec=new env.MediaRecorder(stream),parts=[];s.recorder=rec;
    rec.ondataavailable=e=>{if(e.data.size)parts.push(e.data)};
    rec.onerror=()=>fail(s,"Recording failed. Check your microphone.");
-   rec.onstop=()=>{clearTimeout(s.timer);if(alive(s))transcribe(s,new Blob(parts,{type:rec.mimeType}))};
+   rec.onstop=()=>{clearTimeout(s.timer);if(alive(s))transcribe(s,new Blob(parts,{type:rec.mimeType||parts[0]?.type||"audio/webm"}))};
    rec.start();s.stage="listening";onState("listening","Listening… finish speaking or tap Stop.");
    // Optional Web Audio silence detection; native recognition handles its own end-of-speech.
    try{const AC=env.AudioContext||env.webkitAudioContext;if(AC){const ctx=s.audioContext=new AC(),an=ctx.createAnalyser();an.fftSize=1024;ctx.createMediaStreamSource(stream).connect(an);ctx.resume?.().catch(()=>{});const data=new Float32Array(an.fftSize),gate=silenceGate();s.meter=setInterval(()=>{if(!alive(s)||rec.state!=="recording")return;an.getFloatTimeDomainData(data);const rms=Math.sqrt(data.reduce((a,x)=>a+x*x,0)/data.length);if(gate(rms,Date.now()))rec.stop()},100)}}catch{}
@@ -49,7 +49,7 @@ function create({env=root,language="en-IN",localLanguage=null,deviceId="",onStat
  function start(){
   if(session)return;const s=session={stage:"opening"};onState("opening","Starting microphone…");
   const SR=env.SpeechRecognition||env.webkitSpeechRecognition;
-  if(forceLocal||!SR){record(s);return}
+  if(forceLocal||!SR||env.navigator?.brave){record(s);return}
   let r;try{
    r=new SR();s.recognition=r;r.lang=language;r.interimResults=true;r.continuous=false;
    r.onstart=()=>{if(alive(s)){s.stage="listening";onState("listening","Listening…")}};
