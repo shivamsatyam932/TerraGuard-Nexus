@@ -1,0 +1,6 @@
+# 9.3 release acceptance (2027-01-01)
+- 205/205 regression tests passed. Existing 25 direct action fixtures retained; new tests cover partial evidence cards and a quota-counted bounded transient retry. Browser preview confirmed manual Patna search/confirmation, live model conditions, AQI, mapped hospital, unavailable official warning coverage, six structured Protect Me cards, and proportionally rendered night imagery. 
+- Primary agent instructions now favor direct role-scoped website actions; specialists are optional when useful. Voice input arrives as transcription; read-aloud is device-dependent. Tool receipts unchanged. Facility results render real mapped names with route request controls, and route results distinguish user-marked zones from missing official coverage.
+- Global coordinate selection and geocoding, model weather and mapped facilities supported where providers return data; the rescue training workspace and emergency telephone directory remain India-focused. 
+- Shared model remains openrouter/free; retries are bounded and counted against the existing local quota. No paid service or secret was created.
+- Live model, complete AI-assisted workflow and official checker acceptance must be recorded separately after publication; no claim of full conformance is made.

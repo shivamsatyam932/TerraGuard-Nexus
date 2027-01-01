@@ -28,7 +28,14 @@ async function tg91PublicAI(req,env,path){
  if(b.tools!==undefined&&(!Array.isArray(b.tools)||b.tools.length>40||b.tools.some(t=>t?.type!=="function"||typeof t.function?.name!=="string")))return fail(400,"Invalid tool list.");
  try{if(!await tg91Limit(env,req))return fail(429,"The shared free AI allowance is temporarily exhausted. Try later or connect your own free account.")}catch{return fail(503,"Shared AI protection is unavailable. Try later.")}
  const payload={model:TG91_MODEL,messages:b.messages,stream:b.stream!==false,max_tokens:1400,...(b.tools?.length?{tools:b.tools,tool_choice:"auto",provider:{require_parameters:true}}:{})};
- try{const response=await fetch(TG91_ROUTER,{method:"POST",headers:{"content-type":"application/json","authorization":"Bearer "+env.TG_PUBLIC_OPENROUTER_KEY,"HTTP-Referer":new URL(req.url).origin,"X-Title":"TerraGuard Nexus"},body:JSON.stringify(payload),signal:AbortSignal.timeout(45000)});
+ try{let response;const started=Date.now();for(let attempt=0;attempt<2;attempt++){
+  response=await fetch(TG91_ROUTER,{method:"POST",headers:{"content-type":"application/json","authorization":"Bearer "+env.TG_PUBLIC_OPENROUTER_KEY,"HTTP-Referer":new URL(req.url).origin,"X-Title":"TerraGuard Nexus"},body:JSON.stringify(payload),signal:AbortSignal.timeout(Math.max(1000,Math.min(30000,42000-(Date.now()-started))))});
+  if(response.ok)break;
+  const retryAfter=response.headers.get("retry-after"),delay=retryAfter!==null&&/^\d+(?:\.\d+)?$/.test(retryAfter)?Number(retryAfter)*1000:NaN;
+  const transient=[502,503,504].includes(response.status)||(response.status===429&&Number.isFinite(delay)&&delay<=1500);
+  if(attempt===0&&transient&&Date.now()-started<26000){await response.body?.cancel();if(!await tg91Limit(env,req))return fail(429,"The shared free AI allowance is temporarily exhausted. Try later.");await new Promise(r=>setTimeout(r,Number.isFinite(delay)?Math.min(1500,delay):300));continue}
+  break;
+ }
  if(!response.ok){await response.body?.cancel();return fail(response.status===429?429:response.status===401||response.status===402||response.status===403?503:502,response.status===429?"The free AI provider is busy. Please retry shortly.":"The shared AI provider is temporarily unavailable.")}
  const content=response.headers.get("content-type")||"";if(!/^(application\/json|text\/event-stream)/i.test(content)){await response.body?.cancel();return fail(502,"The AI provider returned an unsupported response.")}
  return new Response(response.body,{status:200,headers:{"content-type":content,"cache-control":"no-store","x-content-type-options":"nosniff","X-Nsdeploy-LLM-Route":"publisher-funded"}});

@@ -86,3 +86,11 @@ body[data-mode="home"] .nx-modecard .nx-modecopy span{font-size:14px}
 @media(max-width:1049px){
  body[data-mode="home"] .tg-two-primary .nx-modevisual{width:100%}
 }
+
+/* 9.3: use original night tile without stretching the photographic atlas. */
+.tg-environment-hero.night .tg8-scene .tg8-photo{background-image:url('/assets/media/weather-night.webp');background-size:cover;background-position:68% center;background-repeat:no-repeat}
+.tg93-safety-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0}
+.tg93-safety-card{border:1px solid #d3e3ed;border-radius:16px;padding:14px 16px;color:#123047;min-width:0}
+.tg93-safety-card>div{display:flex;align-items:center;gap:8px;margin-bottom:9px}.tg93-safety-card h3{margin:0;font-size:14px}.tg93-safety-card strong{display:block;font-size:17px;line-height:1.3;overflow-wrap:anywhere}.tg93-safety-card p{margin:6px 0 0;font-size:13px;line-height:1.45;color:#40566b}.tg93-sky{background:#e0f2fe}.tg93-cream{background:#fff2d9}.tg93-violet{background:#ede9fe}.tg93-mint{background:#e0f5ef}.tg93-peach{background:#ffe9db}
+@media(max-width:850px){.tg93-safety-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:480px){.tg93-safety-grid{grid-template-columns:1fr}}
+#tg93AskAI{background:#0b76b4;color:white;border-color:#0b76b4;font-weight:700}

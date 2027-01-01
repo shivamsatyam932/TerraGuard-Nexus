@@ -7,7 +7,7 @@ const L=globalThis.TGLocator,A=globalThis.TGEvidence;
 const fix=(accuracy,timestamp=Date.now(),latitude=25.61,longitude=85.13)=>({coords:{latitude,longitude,accuracy},timestamp});
 const request=(path,body)=>worker.fetch(new Request('https://fixture.test'+path,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}),{},{});
 test('device reports invalid, stale, out-of-extent and future fixes are rejected',()=>{
- assert.ok(L.asFix(fix(50)));assert.equal(L.asFix(fix(50,Date.now()-61000)),null);assert.equal(L.asFix(fix(50,Date.now()+6000)),null);assert.equal(L.asFix(fix(50,Date.now(),80,85)),null);assert.equal(L.asFix(fix(-1)),null);assert.equal(L.asFix(fix(NaN)),null);
+ assert.ok(L.asFix(fix(50)));assert.equal(L.asFix(fix(50,Date.now()-61000)),null);assert.equal(L.asFix(fix(50,Date.now()+6000)),null);assert.equal(L.asFix(fix(50,Date.now(),91,85)),null);assert.ok(L.asFix(fix(50,Date.now(),51.5,-.12)));assert.equal(L.asFix(fix(-1)),null);assert.equal(L.asFix(fix(NaN)),null);
 });
 test('coarse device estimates cannot be confirmed without manual correction',()=>{
  assert.equal(L.canConfirm(L.asFix(fix(5001))),false);assert.equal(L.canConfirm(L.asFix(fix(80))),true);
@@ -42,9 +42,9 @@ test('where am I works without AI and correctly distinguishes selected location 
 test('reverse lookup returns only approximate locality, not snapped provider coordinates',async()=>{
  const original=globalThis.fetch;
  globalThis.fetch=async u=>{const x=new URL(String(u));assert.equal(x.hostname,'nominatim.openstreetmap.org');assert.equal(x.searchParams.get('lat'),'25.61');assert.equal(x.searchParams.get('lon'),'85.13');assert.equal(x.searchParams.get('zoom'),'14');return new Response(JSON.stringify({lat:25.62,lon:85.14,display_name:'Wrong street',address:{suburb:'Locality',city:'Patna',state:'Bihar',country_code:'in'}}))};
- try{const r=await request('/api/reverse',{lat:25.61,lon:85.13});assert.equal(r.status,200);const a=await r.json();assert.deepEqual(a,{locality:'Locality, Patna, Bihar',source:'OpenStreetMap / Nominatim',approximate:true});assert.equal((await request('/api/reverse',{lat:90,lon:0})).status,400)}finally{globalThis.fetch=original}
+ try{const r=await request('/api/reverse',{lat:25.61,lon:85.13});assert.equal(r.status,200);const a=await r.json();assert.deepEqual(a,{locality:'Locality, Patna, Bihar',countryCode:'in',source:'OpenStreetMap / Nominatim',approximate:true});assert.equal((await request('/api/reverse',{lat:91,lon:0})).status,400)}finally{globalThis.fetch=original}
 });
 test('release loads GPS script and exposes explicit starting point confirmation',async()=>{
- const h=await(await worker.fetch(new Request('https://fixture.test/'))).text();assert.match(h,/location53\.js\?v=9\.2\.3/);
+ const h=await(await worker.fetch(new Request('https://fixture.test/'))).text();assert.match(h,/location53\.js\?v=9\.3\.0/);
  const j=await(await worker.fetch(new Request('https://fixture.test/assets/nexus.js?v=5.9.0'))).text();assert.match(j,/TGLocator\.sample/);assert.match(j,/Choose on map/);assert.match(j,/Confirm this location/);assert.match(j,/Distances are straight-line estimates/);assert.match(j,/selected!==origin/);assert.match(j,/const uncertain=p.source==="device"&&!TGLocator.canConfirm\(p\)/);assert.doesNotMatch(j,/enableHighAccuracy:false/);
 });

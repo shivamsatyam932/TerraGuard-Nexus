@@ -1,6 +1,6 @@
 // Browser location is an estimate, not a guarantee of a street address.
 (function(g){
- const inExtent=(lat,lon)=>typeof lat==="number"&&typeof lon==="number"&&Number.isFinite(lat)&&Number.isFinite(lon)&&lat>=6&&lat<=38&&lon>=67&&lon<=98;
+ const inExtent=(lat,lon)=>typeof lat==="number"&&typeof lon==="number"&&Number.isFinite(lat)&&Number.isFinite(lon)&&lat>=-90&&lat<=90&&lon>=-180&&lon<=180&&!(lat===0&&lon===0);
  function asFix(position,now=Date.now()){
   const c=position?.coords,t=position?.timestamp;
   if(!c||!inExtent(c.latitude,c.longitude)||!Number.isFinite(c.accuracy)||c.accuracy<0||!Number.isFinite(t)||t<now-60000||t>now+5000)return null;

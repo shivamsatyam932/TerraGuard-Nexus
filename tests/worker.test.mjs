@@ -71,7 +71,7 @@ test('incomplete forecast intervals never pass as a 72 hour rainfall total',asyn
  try{const a=await(await request('/api/protect',{lat:28.61,lon:77.21})).json();assert.equal(a.evidence.weather.futureTotal,null);assert.equal(a.evidence.weather.maxTemperature,20);assert.equal(a.trace[0].status,'partial');assert.equal(a.state,'UNVERIFIED')}finally{globalThis.fetch=original}
 });
 test('voice assets served with correct MIME and version',async()=>{
- const status=await(await request('/api/status')).json();assert.equal(status.version,'9.2.3');
+ const status=await(await request('/api/status')).json();assert.equal(status.version,'9.3.0');
  const sample=await request('/assets/voice-test51.wav');assert.equal(sample.status,200);assert.equal(sample.headers.get('content-type'),'audio/wav');assert.equal(new TextDecoder().decode((await sample.arrayBuffer()).slice(0,4)),'RIFF');
  const script=await request('/assets/voice-worker51.js');assert.equal(script.status,200);assert.match(await script.text(),/automatic-speech-recognition/);
 });
