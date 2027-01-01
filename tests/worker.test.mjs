@@ -50,7 +50,7 @@ test('no-location live protocol preserves bounded conversation and uses evidence
  const original=globalThis.fetch;let rounds=0;globalThis.fetch=async(u,o)=>{assert.match(String(u),/tokenfactory/);const b=JSON.parse(o.body);rounds++;if(rounds===1){assert.ok(b.messages.some(x=>x.content==='Hello before'));return J({choices:[{message:{tool_calls:[{id:'loc',type:'function',function:{name:'get_location_evidence',arguments:'{}'}}]}}]})}assert.ok(b.messages.some(x=>x.role==='tool'&&JSON.parse(x.content).status==='no_location'));return J({choices:[{message:{content:'नमस्ते! मैं आपकी कैसे सहायता कर सकता हूँ?'}}]})};try{const a=await(await request('/api/agent',{question:'नमस्ते',language:'hi',history:[{role:'user',content:'Hello before'}],key:'TEST-KEY',model:'fixture'})).json();assert.equal(a.mode,'nebius');assert.match(a.answer,/नमस्ते/);assert.equal(rounds,2)}finally{globalThis.fetch=original}
 });
 test('hospital search excludes veterinary facilities and sorts by proximity; generic shelters rejected',async()=>{
- const original=globalThis.fetch;globalThis.fetch=async u=>J(String(u).includes('emergency%20shelter')?[{lat:25.68,lon:85.12,type:'shelter',display_name:'Flyover, Patna'},{lat:25.69,lon:85.13,type:'shelter',display_name:'Cyclone shelter, Patna'}]:[{lat:25.6,lon:85.15,type:'hospital',display_name:'Distant Hospital'},{lat:25.681,lon:85.121,type:'veterinary',display_name:'Government veternary hospital'},{lat:25.681,lon:85.121,type:'hospital',display_name:'Near Hospital'}]);
+ const original=globalThis.fetch;globalThis.fetch=async u=>J(String(u).includes('overpass.private.coffee')?{elements:[{type:'node',id:1,lat:25.68,lon:85.12,tags:{amenity:'shelter',name:'Flyover, Patna'}},{type:'node',id:2,lat:25.69,lon:85.13,tags:{name:'Cyclone shelter, Patna'}}]}:[{lat:25.6,lon:85.15,type:'hospital',display_name:'Distant Hospital'},{lat:25.681,lon:85.121,type:'veterinary',display_name:'Government veternary hospital'},{lat:25.681,lon:85.121,type:'hospital',display_name:'Near Hospital'}]);
  try{const h=await(await request('/api/places?lat=25.68&lon=85.12&kind=hospital')).json();assert.deepEqual(h.places.map(x=>x.name),['Near Hospital','Distant Hospital']);const s=await(await request('/api/places?lat=25.68&lon=85.12&kind=shelter')).json();assert.deepEqual(s.places.map(x=>x.name),['Cyclone shelter, Patna']);assert.match(s.warning,/not verified/)}finally{globalThis.fetch=original}
 });
 test('cross-origin agent POST and oversized requests rejected without processing',async()=>{
@@ -71,7 +71,7 @@ test('incomplete forecast intervals never pass as a 72 hour rainfall total',asyn
  try{const a=await(await request('/api/protect',{lat:28.61,lon:77.21})).json();assert.equal(a.evidence.weather.futureTotal,null);assert.equal(a.evidence.weather.maxTemperature,20);assert.equal(a.trace[0].status,'partial');assert.equal(a.state,'UNVERIFIED')}finally{globalThis.fetch=original}
 });
 test('voice assets served with correct MIME and version',async()=>{
- const status=await(await request('/api/status')).json();assert.equal(status.version,'9.3.1');
+ const status=await(await request('/api/status')).json();assert.equal(status.version,'9.3.2');
  const sample=await request('/assets/voice-test51.wav');assert.equal(sample.status,200);assert.equal(sample.headers.get('content-type'),'audio/wav');assert.equal(new TextDecoder().decode((await sample.arrayBuffer()).slice(0,4)),'RIFF');
  const script=await request('/assets/voice-worker51.js');assert.equal(script.status,200);assert.match(await script.text(),/automatic-speech-recognition/);
 });

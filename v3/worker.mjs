@@ -133,9 +133,61 @@ function screen(data,language="English",hazard="Unspecified"){const hi=/hindi|�
  return {state:"UNVERIFIED",reportedHazard:String(hazard).slice(0,80),evidence:data,official,summary:hi?"यह मॉडल आधारित जानकारी है, स्थानीय चेतावनी नहीं। सड़क, आश्रय और खतरे की वास्तविक स्थिति की पुष्टि नहीं हुई है। स्थानीय अधिकारियों की सलाह मानें। तत्काल खतरे में स्थानीय आपात नंबर पर कॉल करें (भारत में 112)।":"Model-based evidence only. Local warnings, road conditions, shelters and actual hazards are not verified. Follow local authorities. If in immediate danger, call the local emergency number (112 in India).",trace:[...data.sourceDetails,{name:"Official incident/closure coverage",status:"not verified",note:"No authoritative incident/road closure feed connected."}],available:count};
 }
 const placesCache=new Map();
-async function places(p){const {lat,lon}=coords(p),kind=p.kind==="shelter"?"shelter":"hospital",k=fix(lat)+","+fix(lon)+kind;const cached=placesCache.get(k);if(cached&&Date.now()-cached.t<300000)return cached.result;
- const bounds=[lon-.12,lat+.12,lon+.12,lat-.12].join(",");const query=kind==="shelter"?"emergency shelter":"hospital";const data=await get("https://nominatim.openstreetmap.org/search?format=jsonv2&limit=12&bounded=1&viewbox="+bounds+"&q="+encodeURIComponent(query),{headers:{"user-agent":"TerraGuardNexus/4.0 (educational disaster planning; explicit user search)","accept-language":"en"}});
- const candidates=data.filter(x=>kind==="hospital"?(/hospital/i.test(String(x.type||"")+" "+String(x.display_name))&&!/veterin|vetern|animal|पशु/i.test(String(x.type||"")+" "+String(x.display_name))):/emergency shelter|evacuation (?:centre|center|shelter)|relief (?:camp|centre|center)|cyclone shelter|flood shelter|आपदा आश्रय/i.test(String(x.display_name))).map(x=>({lat:+x.lat,lon:+x.lon,name:x.display_name,kind,distanceKm:round(distance([lon,lat],[+x.lon,+x.lat]))})).sort((a,b)=>a.distanceKm-b.distanceKm).slice(0,8);const result={places:candidates,retrievedAt:new Date().toISOString(),source:"OpenStreetMap / Nominatim",warning:"Mapped candidates only; availability, opening hours, access and official shelter designation are not verified. A lack of mapped results is not proof none exist."};if(placesCache.size>80)placesCache.clear();placesCache.set(k,{t:Date.now(),result});return result;
+const shelterCache=new Map(),shelterPending=new Map();
+const shelterSource="OpenStreetMap contributors / Private.coffee Overpass";
+const shelterAuthorities=[{name:"India · NDMA SACHET official alerts and district control-room information",url:"https://sachet.ndma.gov.in/"},{name:"UK · find your local council for confirmed rest centres",url:"https://www.gov.uk/find-local-council"}];
+const shelterName=/\b(?:emergency shelter|evacuation (?:centre|center|shelter)|disaster shelter|relief (?:camp|centre|center)|cyclone shelter|flood shelter|multipurpose cyclone shelter|emergency rest centre)\b|आपदा आश्रय|बाढ़ आश्रय|चक्रवात आश्रय/i;
+let shelterCooldown=0;
+async function shelterPermit(env){
+ if(!env?.DB)return shelterPending.size===0;
+ try{const now=Date.now(),day=Math.floor(now/86400000);
+ const lease=await env.DB.prepare("INSERT INTO tg_ai_quota(bucket,count,expires) VALUES(?,1,?) ON CONFLICT(bucket) DO UPDATE SET expires=excluded.expires WHERE expires<=? RETURNING count").bind("shelter:lease",now+18000,now).first();if(!lease)return false;
+ return !!await env.DB.prepare("INSERT INTO tg_ai_quota(bucket,count,expires) VALUES(?,1,?) ON CONFLICT(bucket) DO UPDATE SET count=count+1 WHERE count<80 RETURNING count").bind("shelter:day:"+day,(day+2)*86400000).first()
+ }catch{return false}
+}
+function classifyShelter(e){
+ const t=e.tags||{},name=String(t.name||t["name:en"]||"").trim().slice(0,150);
+ if(/^(private|no|customers|permit|military)$/.test(t.access||"")||t.military||t.social_facility||t.disused==="yes"||t.abandoned==="yes"||t.construction||t.proposed||/domestic violence|women.?s shelter|confidential|homeless|proposed/i.test(name)||!["node","way","relation"].includes(e.type)||!Number.isSafeInteger(e.id)||e.id<=0)return null;
+ if(/^(bus_stop|platform)$/.test(t.highway||"")||t.public_transport||/^(public_transport|weather_shelter|picnic_shelter|lean_to|basic_hut)$/.test(t.shelter_type||""))return null;
+ const mapped=t["disaster_help_point:shelter"]==="yes"&&t.emergency==="disaster_help_point"||t.emergency==="disaster_shelter"||shelterName.test(name);
+ const potential=t.amenity==="community_centre"&&name||t["emergency:waiting_area"]==="yes";
+ if(!mapped&&!potential)return null;
+ const lat=e.lat??e.center?.lat,lon=e.lon??e.center?.lon;
+ if(!Number.isFinite(lat)||!Number.isFinite(lon)||Math.abs(lat)>90||Math.abs(lon)>180)return null;
+ return {lat,lon,name:name||(mapped?"Mapped disaster shelter":"Mapped emergency waiting area"),kind:mapped?"shelter":"potential_refuge",classification:mapped?"mapped_shelter":"potential_refuge",sourceUrl:"https://www.openstreetmap.org/"+e.type+"/"+e.id};
+}
+function shelterResult(raw,lat,lon){
+ const all=(raw.elements||[]).map(classifyShelter).filter(Boolean).map(p=>({...p,distanceKm:round(distance([lon,lat],[p.lon,p.lat]))})).filter(p=>p.distanceKm<=15).sort((a,b)=>a.distanceKm-b.distanceKm);
+ const unique=all.filter((p,i)=>!all.slice(0,i).some(x=>x.sourceUrl===p.sourceUrl||(x.name===p.name&&x.classification===p.classification&&distance([x.lon,x.lat],[p.lon,p.lat])<.15)));
+ const radiusKm=unique.some(p=>p.classification==="mapped_shelter"&&p.distanceKm<=5)?5:15;
+ return {places:unique.filter(p=>p.classification==="mapped_shelter"&&p.distanceKm<=radiusKm).slice(0,8),potentialPlaces:unique.filter(p=>p.classification==="potential_refuge"&&p.distanceKm<=radiusKm).slice(0,8),radiusKm};
+}
+async function discoverShelters(p,env){
+ const {lat,lon}=coords(p),gridLat=Number(lat.toFixed(2)),gridLon=Number(lon.toFixed(2)),key=gridLat+","+gridLon;
+ const base={places:[],potentialPlaces:[],confirmedActive:[],activeCoverage:"unavailable",source:shelterSource,authorities:shelterAuthorities,radiusKm:null,warning:"Active emergency shelters are not verified. Mapped shelters may be closed or unsuitable. Potential refuge locations are ordinary mapped public facilities, not designated shelters or recommendations. Confirm with local authorities before travelling. No results does not mean no shelters exist."};
+ let raw=shelterCache.get(key);
+ if(!raw||Date.now()-raw.time>900000){
+  if(!shelterPending.has(key)){
+   if(Date.now()<shelterCooldown||!await shelterPermit(env))return {...base,providerStatus:"temporarily_limited"};
+   // Only a rounded public-area centre goes to the provider. The true selected point stays inside this request.
+   // One bounded request; evaluate 5 km then 15 km locally, allowing for grid rounding.
+   const area="(around:16000,"+gridLat+","+gridLon+")";
+   const query='[out:json][timeout:10][maxsize:8388608];(nwr'+area+'["emergency"="disaster_shelter"];nwr'+area+'["emergency"="disaster_help_point"]["disaster_help_point:shelter"="yes"];nwr'+area+'["name"~"emergency shelter|evacuation (centre|center|shelter)|disaster shelter|relief (camp|centre|center)|cyclone shelter|flood shelter|emergency rest centre|आपदा आश्रय|बाढ़ आश्रय|चक्रवात आश्रय",i];);out center 100; (nwr'+area+'["amenity"="community_centre"]["name"];nwr'+area+'["emergency:waiting_area"="yes"];);out center 200;';
+   shelterPending.set(key,(async()=>{try{
+    const d=await get("https://overpass.private.coffee/api/interpreter",{method:"POST",headers:{"content-type":"application/x-www-form-urlencoded","user-agent":"TerraGuardNexus/9.3.2 (public disaster-planning prototype)"},body:new URLSearchParams({data:query}).toString(),timeoutMs:14000});
+    if(!Array.isArray(d.elements)||d.remark)throw Error("Incomplete or invalid map data");
+    const entry={elements:d.elements.slice(0,300),time:Date.now(),mapDataAt:d.osm3s?.timestamp_osm_base||null};
+    if(shelterCache.size>=50)shelterCache.clear();shelterCache.set(key,entry);return entry;
+   }catch(e){if(e.providerStatus===429||e.providerStatus===503)shelterCooldown=Date.now()+30000;return {error:reason(e)}}finally{shelterPending.delete(key)}})());
+  }
+  raw=await shelterPending.get(key);
+ }
+ if(!raw||raw.error)return {...base,providerStatus:"unavailable",providerError:raw?.error||"provider unavailable"};
+ return {...base,...shelterResult(raw,lat,lon),providerStatus:"retrieved",retrievedAt:new Date(raw.time).toISOString(),mapDataAt:raw.mapDataAt};
+}
+async function places(p,env={}){if(p.kind==="shelter")return discoverShelters(p,env);const {lat,lon}=coords(p),kind="hospital",k=fix(lat)+","+fix(lon)+kind;const cached=placesCache.get(k);if(cached&&Date.now()-cached.t<300000)return cached.result;
+ const bounds=[lon-.12,lat+.12,lon+.12,lat-.12].join(",");const data=await get("https://nominatim.openstreetmap.org/search?format=jsonv2&limit=12&bounded=1&viewbox="+bounds+"&q=hospital",{headers:{"user-agent":"TerraGuardNexus/4.0 (educational disaster planning; explicit user search)","accept-language":"en"}});
+ const candidates=data.filter(x=>/hospital/i.test(String(x.type||"")+" "+String(x.display_name))&&!/veterin|vetern|animal|पशु/i.test(String(x.type||"")+" "+String(x.display_name))).map(x=>({lat:+x.lat,lon:+x.lon,name:x.display_name,kind,distanceKm:round(distance([lon,lat],[+x.lon,+x.lat]))})).sort((a,b)=>a.distanceKm-b.distanceKm).slice(0,8);const result={places:candidates,retrievedAt:new Date().toISOString(),source:"OpenStreetMap / Nominatim",warning:"Mapped candidates only; availability, opening hours, access and official shelter designation are not verified. A lack of mapped results is not proof none exist."};if(placesCache.size>80)placesCache.clear();placesCache.set(k,{t:Date.now(),result});return result;
 }
 async function officialSearch(key,query){if(!key)return {status:"not configured",sources:[]};const r=await get("https://api.tavily.com/search",{method:"POST",headers:{"authorization":"Bearer "+key,"content-type":"application/json"},body:JSON.stringify({query:String(query).slice(0,180),search_depth:"basic",max_results:4,include_domains:["ndma.gov.in","sachet.ndma.gov.in","mausam.imd.gov.in","cwc.gov.in","gov.in"],include_answer:false})});return {status:"retrieved",sources:(r.results||[]).filter(x=>{try{const u=new URL(x.url);return u.protocol==="https:"&&(u.hostname==="gov.in"||u.hostname.endsWith(".gov.in"))}catch{return false}}).slice(0,4).map(x=>({title:String(x.title||"Official-source candidate").slice(0,180),url:x.url,content:String(x.content||"").slice(0,850)}))}}
 const inferenceWindow={start:0,count:0};
@@ -197,7 +249,7 @@ async function agent(body,env){
  else if(n==="get_research_comparison"&&researchQuestion){try{output=globalThis.ACEI.evaluate(globalThis.TGEvidence.planningData(body)?.params||{})}catch{output={error:"Research comparison unavailable."}}}
  else if(n==="get_planning_scenario"){output=globalThis.TGEvidence.planningData(body)||{error:"Planning model unavailable."}}
  else if(n==="find_mapped_hospitals"&&loc)output=await places({...loc,kind:"hospital"});
- else if(n==="find_mapped_shelters"&&loc)output=await places({...loc,kind:"shelter"});
+ else if(n==="find_mapped_shelters"&&loc)output=await places({...loc,kind:"shelter"},env);
  else if(n==="get_selected_route_comparison"&&routeRequested){output=routeComparison||{error:"Mapped route comparison unavailable."};if(body.retrieveOfficial===true&&tavilyKey){try{const officialResult=await officialSearch(tavilyKey,"official disaster weather road closure notices "+String(body.location||"").slice(0,80)+" "+loc.lat+","+loc.lon);retrievedSources=officialResult.sources;output={...output,officialCandidates:retrievedSources,note:"Candidate search results only; not verified incident-specific alerts."};trace.push({name:"search_official_updates",status:"executed"})}catch{trace.push({name:"search_official_updates",status:"unavailable"})}}}
  else if(n==="search_official_updates"&&loc&&body.retrieveOfficial===true&&tavilyKey){output=await officialSearch(tavilyKey,"official disaster weather flood notices "+loc.lat+","+loc.lon+" "+String(body.location||"").slice(0,80));retrievedSources=output.sources;}
  else output={error:"Tool not available or permitted."};if(!output.error)used.push(n);trace.push({name:n,status:output.error?"blocked":"executed"});
@@ -243,12 +295,12 @@ async function localAlerts(input){
  const weather=envData?.weather;const indicators=[];if(weather?.weather_code>=95)indicators.push({category:"Severe storm",title:"Thunderstorm indicated by weather model"});if(Number.isFinite(weather?.temperature_2m)&&weather.temperature_2m>=40)indicators.push({category:"Heatwave",title:"High modeled temperature; not an official heatwave declaration"});if(Number.isFinite(weather?.temperature_2m)&&weather.temperature_2m<=5)indicators.push({category:"Cold wave",title:"Low modeled temperature; not an official cold-wave declaration"});if(Number.isFinite(weather?.hourly?.[0]?.precipitation)&&weather.hourly[0].precipitation>=15)indicators.push({category:"Heavy rainfall",title:"Heavy modeled hourly rainfall"});return {events,earthquakeAvailable:!!features,source:"USGS earthquake catalog",availability:r.error?reason(r.error):features?"retrieved":"invalid response",official,indicators,environment:envData?{weather:envData.weather,air:envData.air,retrievedAt:envData.retrievedAt}:null,officialWarningsVerified:false,retrievedAt:new Date().toISOString()};
 }
 async function api(req,env,path){
- if(path==="/api/status")return json({nebiusConfigured:!!(env.NEBIUS_API_KEY&&env.NEBIUS_MODEL),model:env.NEBIUS_MODEL||null,tavilyConfigured:!!env.TAVILY_API_KEY,incidentModelConfigured:!!incidentProvider(env),incidentModel:incidentProvider(env)?.model||null,version:"9.3.1"});
+ if(path==="/api/status")return json({nebiusConfigured:!!(env.NEBIUS_API_KEY&&env.NEBIUS_MODEL),model:env.NEBIUS_MODEL||null,tavilyConfigured:!!env.TAVILY_API_KEY,incidentModelConfigured:!!incidentProvider(env),incidentModel:incidentProvider(env)?.model||null,version:"9.3.2"});
  if(path==="/api/alerts")return json(await localAlerts(Object.fromEntries(new URL(req.url).searchParams)));
  if(path==="/api/environment")return json(await environmentData(Object.fromEntries(new URL(req.url).searchParams)));
  if(path==="/api/context")return json(await context(Object.fromEntries(new URL(req.url).searchParams)));
  if(path==="/api/search")return json(await search(new URL(req.url).searchParams.get("q")||""));
- if(path==="/api/places")return json(await places(Object.fromEntries(new URL(req.url).searchParams)));
+ if(path==="/api/places")return json(await places(Object.fromEntries(new URL(req.url).searchParams),env));
  if(req.method!=="POST")return json({error:"POST required"},405);
  if(Number(req.headers.get("content-length")||0)>32000)return json({error:"Request too large."},413);const origin=req.headers.get("origin");if(origin&&origin!==new URL(req.url).origin)return json({error:"Cross-origin POST rejected."},403);let body;try{const raw=await req.text();if(raw.length>32000)return json({error:"Request too large."},413);body=JSON.parse(raw);if(!body||typeof body!=="object"||Array.isArray(body))throw Error("Invalid body")}catch{return json({error:"Valid JSON object required."},400)}
  if(path==="/api/reverse")return json(await reverseLocality(body));
